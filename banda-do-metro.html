@@ -402,8 +402,8 @@ const GALS=[
 ].map(g=>({...g,files:FILES[g.slug]}));
 const TOTAL=GALS.reduce((a,g)=>a+g.files.length,0);
 
-const EPS=['xmVdRRU-N4U','EGB0GdBgYm0','lcCqiS92HSM','QBTFdW_82YI','vDCs1odjQpI','oS0RCppWBWU','exDAIcDJPdM'];
-const EPT={'exDAIcDJPdM':'Making of · Estação Palhaço'};
+const EPS=['xmVdRRU-N4U','EGB0GdBgYm0','lcCqiS92HSM','QBTFdW_82YI','vDCs1odjQpI','oS0RCppWBWU','exDAIcDJPdM','ITm0K8K20Uc'];
+const EPT={};
 
 const SPECS=[['Formato do papel','A3 · 29,7 × 42 cm'],['Papel Fine Art','Canson Rag Photographique 310 g/m²'],['Acabamento','Moldura de brinde + certificado de autenticidade'],['Imagem','Proporção original preservada, com margens conforme o enquadramento']];
 const EXCL=t=>({tag:'Peça única',name:'Arte exclusiva',price:'600',cents:'00',items:['<b>Pagamento via Pix ou em até 12x no cartão de crédito.</b>','Frete grátis para todo o Brasil.','<b>Moldura de brinde</b> + certificado de autenticidade inclusos.'],msg:`Olá! Gostaria de adquirir a obra Fine Art "${t}" na modalidade Arte exclusiva — R$ 600,00 com frete grátis. Poderia confirmar a disponibilidade e os detalhes do pedido?`});
