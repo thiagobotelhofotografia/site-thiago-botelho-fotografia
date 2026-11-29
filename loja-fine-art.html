@@ -167,6 +167,8 @@ main{min-height:70vh;outline:none}
 
 /* ---------- Fine Art explainer ---------- */
 .fa-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);align-items:start;max-width:1300px;margin:0 auto}
+.fa-thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;max-width:1300px;margin:0 auto clamp(34px,5vw,60px);padding-bottom:8px;scrollbar-width:thin}.fa-thumbs a{scroll-snap-align:start;display:block;color:var(--ink,#eee);text-decoration:none}.fa-thumbs img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .6s,filter .4s;filter:brightness(.92)}.fa-thumbs a:hover img{transform:scale(1.03);filter:none}.fa-thumbs span{display:block;margin-top:10px;font-size:12px;letter-spacing:.08em;color:#cfc5b6;line-height:1.4}@media(max-width:700px){.fa-thumbs{grid-auto-columns:44%}}
+.ch-head{max-width:1300px;margin:0 auto clamp(24px,4vw,50px)}
 .fa-ex{border-left:2px solid var(--gold);padding:6px 0 6px clamp(18px,2.4vw,32px)}
 .fa-ex h3{font-size:clamp(34px,4vw,52px);line-height:1.05;margin-bottom:16px}
 .fa-ex p{color:#c9c1b4;font-size:14.5px;line-height:1.95;margin-top:12px}
@@ -474,14 +476,16 @@ function home(){
   </section>
 
   <section class="sec story-band" id="contando-historias" aria-labelledby="ch-t">
+    <div class="sec-head rv ch-head"><div><span class="eyebrow">Fotografia · Memória · Emoção</span><h2 id="ch-t">Contando Histórias</h2></div></div>
     <div class="split">
       <div class="frame rv"><img src="${IMG.historias.uri}" alt="Casal idoso compartilhando um momento de carinho e alegria" loading="lazy"></div>
-      <div class="rv" style="--d:.12s"><span class="eyebrow">Fotografia · Memória · Emoção</span><h2 id="ch-t">Contando Histórias</h2><p class="lead">Por trás de cada fotografia, existe uma história que merece ser contada. Descubra encontros, memórias e os momentos que dão sentido às imagens.</p><a class="btn solid" href="#/historias">Conheça as histórias ${arrow}</a></div>
+      <div class="rv" style="--d:.12s"><p class="lead">Por trás de cada fotografia, existe uma história que merece ser contada. Descubra encontros, memórias e os momentos que dão sentido às imagens.</p><a class="btn solid" href="#/historias">Conheça as histórias ${arrow}</a></div>
     </div>
   </section>
 
   <section class="sec" id="fineart" aria-labelledby="fa-t">
     <div class="sec-head rv"><div><span class="eyebrow">Coleção autoral</span><h2 id="fa-t">Loja Fine Art</h2></div></div>
+    <div class="fa-thumbs rv" aria-label="Obras da Loja Fine Art">${OBRAS.map(o=>`<a href="#/loja/${o.id}"><img src="${(IMG[o.img+'_c']||IMG[o.img]).uri}" alt="Obra ${esc(o.t)}" loading="lazy"><span>${esc(o.t)}</span></a>`).join('')}</div>
     <div class="fa-grid">
       <div class="fa-ex rv"><h3>O que é fotografia Fine Art?</h3><p>Fine Art é a fotografia apresentada como obra de arte, com atenção especial à expressão artística, à fidelidade das cores e à qualidade da impressão. É uma forma de transformar uma imagem autoral em uma peça para apreciar, colecionar e expor.</p><p>Nesta coleção, as fotografias são impressas em papel Canson Rag Photographique 310 g/m², no formato A3, e acompanham certificado de autenticidade e moldura de brinde.</p><a class="btn solid" href="#/loja">Entrar na loja ${arrow}</a></div>
       <div class="ben rv" style="--d:.1s" aria-label="Diferenciais da Loja Fine Art">
