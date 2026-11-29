@@ -394,7 +394,7 @@ const BASE_TITLE='Thiago Botelho Fotografia';
 
 /* ---------- Data ---------- */
 const GALS=[
- {slug:'estacao-palhaco',n:'Estação Palhaço',cover:'estacao',d:'Da maquiagem ao personagem: o caminho de um artista até o palhaço.'},
+ {slug:'estacao-palhaco',n:'Estação Palhaço',cover:'estacao',noTop:true,d:'Da maquiagem ao personagem: o caminho de um artista até o palhaço.'},
  {slug:'banda-do-metro',n:'Banda do Metrô',cover:'bandametro',noTop:true,d:'Quando os trabalhadores do Metrô sobem ao palco, a estação vira show e o público vira coro.'}
 ].map(g=>({...g,files:FILES[g.slug]}));
 const TOTAL=GALS.reduce((a,g)=>a+g.files.length,0);
