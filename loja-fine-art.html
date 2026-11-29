@@ -239,6 +239,7 @@ footer a:hover{color:var(--gold2)}
 /* ---------- Álbum único + rolagem vertical ---------- */
 .gc:only-child{grid-column:1/-1;min-height:clamp(320px,52vw,720px)}
 .gc:only-child img{object-position:center 30%}
+.album-video{max-width:1100px;margin:0 auto clamp(20px,3vw,40px);padding:0 clamp(14px,3.5vw,60px);text-align:center}.album-video .eyebrow{display:block;margin-bottom:14px}.album-video .vid{border:1px solid var(--line)}
 .album-cover{margin:0 auto;padding:0 clamp(14px,3.5vw,60px);max-width:1300px}
 .album-cover img{display:block;width:100%;height:auto;max-height:82vh;object-fit:cover;box-shadow:0 30px 80px #000b}
 .stack{display:flex;flex-direction:column;align-items:center;gap:clamp(14px,2.4vw,34px);padding:0 clamp(10px,3vw,40px) 40px;max-width:1300px;margin:0 auto}
@@ -394,12 +395,13 @@ const BASE_TITLE='Thiago Botelho Fotografia';
 
 /* ---------- Data ---------- */
 const GALS=[
- {slug:'estacao-palhaco',n:'Estação Palhaço',cover:'estacao',d:'Da maquiagem ao personagem: o caminho de um artista até o palhaço.'},
+ {slug:'estacao-palhaco',n:'Estação Palhaço',cover:'estacao',noTop:true,video:'exDAIcDJPdM',d:'Da maquiagem ao personagem: o caminho de um artista até o palhaço.'},
  {slug:'banda-do-metro',n:'Banda do Metrô',cover:'bandametro',noTop:true,d:'Quando os trabalhadores do Metrô sobem ao palco, a estação vira show e o público vira coro.'}
 ].map(g=>({...g,files:FILES[g.slug]}));
 const TOTAL=GALS.reduce((a,g)=>a+g.files.length,0);
 
-const EPS=['xmVdRRU-N4U','EGB0GdBgYm0','lcCqiS92HSM','QBTFdW_82YI','vDCs1odjQpI','oS0RCppWBWU'];
+const EPS=['xmVdRRU-N4U','EGB0GdBgYm0','lcCqiS92HSM','QBTFdW_82YI','vDCs1odjQpI','oS0RCppWBWU','exDAIcDJPdM'];
+const EPT={'exDAIcDJPdM':'Making of · Estação Palhaço'};
 
 const SPECS=[['Formato do papel','A3 · 29,7 × 42 cm'],['Papel Fine Art','Canson Rag Photographique 310 g/m²'],['Acabamento','Moldura de brinde + certificado de autenticidade'],['Imagem','Proporção original preservada, com margens conforme o enquadramento']];
 const EXCL=t=>({tag:'Peça única',name:'Arte exclusiva',price:'600',cents:'00',items:['<b>Pagamento via Pix ou em até 12x no cartão de crédito.</b>','Frete grátis para todo o Brasil.','<b>Moldura de brinde</b> + certificado de autenticidade inclusos.'],msg:`Olá! Gostaria de adquirir a obra Fine Art "${t}" na modalidade Arte exclusiva — R$ 600,00 com frete grátis. Poderia confirmar a disponibilidade e os detalhes do pedido?`});
@@ -509,7 +511,7 @@ function gallery(slug){
   const g=GALS[i], nx=GALS[(i+1)%GALS.length];
   return `<div class="view">
   <section class="ph-hero"><div class="crumb"><a href="#/portfolio">Portfólio</a><span>/</span><span>${pad(i+1)} de ${pad(GALS.length)}</span></div><h1>${esc(g.n)}</h1><p>${esc(g.d)}</p><span class="count">${g.files.length} fotografias</span></section>
-  ${g.noTop?'':`<figure class="album-cover"><img src="imagens/${g.slug}/capa.jpg" alt="Capa do álbum ${esc(g.n)}"></figure>`}
+  ${g.video?`<div class="album-video"><span class="eyebrow">Making of</span>${vid(g.video,'Making of · '+g.n)}</div>`:''}${g.noTop?'':`<figure class="album-cover"><img src="imagens/${g.slug}/capa.jpg" alt="Capa do álbum ${esc(g.n)}"></figure>`}
   <section class="sec" style="padding-top:20px;padding-inline:0">
     ${GALS.length>1?`<nav class="chips" aria-label="Outros álbuns">${GALS.map(x=>`<a class="chip" href="#/galeria/${x.slug}" ${x.slug===slug?'aria-current="page"':''}>${esc(x.n)}</a>`).join('')}</nav>`:''}
     <div class="stack" id="mas" data-g="${g.slug}">${g.files.map((f,k)=>`<button class="ph" type="button" data-i="${k}" data-n="${pad(k+1)}" aria-label="Ampliar fotografia ${k+1} de ${g.files.length}"><img src="imagens/${g.slug}/${encodeURI(f)}" alt="${esc(g.n)} — fotografia ${k+1}, de Thiago Botelho" loading="lazy" decoding="async"></button>`).join('')}</div>
@@ -521,7 +523,7 @@ function stories(){
   return `<div class="view">
   <section class="ph-hero"><span class="eyebrow">Fotografia · Vivências · Narrativas</span><h1>Contando <em>Histórias</em></h1><p>Por trás de cada imagem existe uma história. Neste espaço, compartilho caminhos, encontros, bastidores e experiências que dão sentido ao meu olhar.</p><span class="count">${EPS.length} episódios</span></section>
   <section class="sec" style="padding-bottom:0"><div class="sec-head"><div><span class="eyebrow">O vlog de Thiago Botelho</span><h2>Episódios</h2></div></div></section>
-  <div class="eps">${EPS.map((id,i)=>`<article class="ep rv" style="--d:${(i%2)*.08}s">${vid(id,'Contando Histórias · '+pad(i+1))}<div class="ep-i"><div><span class="eyebrow">Episódio ${pad(i+1)}</span><h3>Contando Histórias · ${pad(i+1)}</h3></div><a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">Assistir no YouTube ↗</a></div></article>`).join('')}</div>
+  <div class="eps">${EPS.map((id,i)=>`<article class="ep rv" style="--d:${(i%2)*.08}s">${vid(id,EPT[id]||'Contando Histórias · '+pad(i+1))}<div class="ep-i"><div><span class="eyebrow">Episódio ${pad(i+1)}</span><h3>${esc(EPT[id]||'Contando Histórias · '+pad(i+1))}</h3></div><a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">Assistir no YouTube ↗</a></div></article>`).join('')}</div>
   <section class="sec" style="padding-top:0;text-align:center"><a class="btn" href="#/">← Página inicial</a> <a class="btn" href="#/portfolio" style="margin-left:10px">Ver portfólio ${arrow}</a></section></div>`;
 }
 
