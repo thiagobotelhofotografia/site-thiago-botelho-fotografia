@@ -713,6 +713,9 @@ const q=new URLSearchParams(location.search).get('lang');
 const auto=((navigator.languages&&navigator.languages[0])||navigator.language||'pt').toLowerCase().startsWith('pt')?'pt':'en';
 const L=(q==='en'||q==='pt')?q:(saved==='en'||saved==='pt')?saved:auto;
 if(q==='en'||q==='pt'){try{localStorage.setItem(KEY,q)}catch(e){}}
+/* Quem escolheu o idioma no botão não quer que o navegador traduza de novo por cima */
+if((q==='en'||q==='pt')||(saved==='en'||saved==='pt')){const h=document.documentElement;h.classList.add('notranslate');h.setAttribute('translate','no');
+  if(!document.querySelector('meta[name="google"]')){const m=document.createElement('meta');m.name='google';m.content='notranslate';document.head.appendChild(m)}}
 
 /* ---------- Botão PT | EN ---------- */
 const st=document.createElement('style');st.textContent=`
