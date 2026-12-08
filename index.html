@@ -703,5 +703,236 @@ function routeMulti(){
 if(MULTI){routeMulti()}else{addEventListener('hashchange',route);route()}
 })();
 </script>
+<script>
+/* PT | EN — tradução do site (Thiago Botelho Fotografia) */
+(()=>{
+'use strict';
+const KEY='tb-lang';
+let saved=null;try{saved=localStorage.getItem(KEY)}catch(e){}
+const q=new URLSearchParams(location.search).get('lang');
+const auto=((navigator.languages&&navigator.languages[0])||navigator.language||'pt').toLowerCase().startsWith('pt')?'pt':'en';
+const L=(q==='en'||q==='pt')?q:(saved==='en'||saved==='pt')?saved:auto;
+if(q==='en'||q==='pt'){try{localStorage.setItem(KEY,q)}catch(e){}}
+
+/* ---------- Botão PT | EN ---------- */
+const st=document.createElement('style');st.textContent=`
+.lang{display:flex;align-items:center;gap:6px;margin-left:clamp(16px,2vw,28px);position:relative;z-index:120;font:600 11px var(--sans,system-ui);letter-spacing:.15em}
+.lang span{color:var(--line2,#4a3e2d)}
+.lang button{background:none;border:0;padding:8px 2px;min-width:28px;min-height:36px;cursor:pointer;color:var(--muted,#a79f92);font:inherit;letter-spacing:inherit;transition:color .2s}
+.lang button:hover{color:var(--gold2,#e4cb98)}
+.lang button[aria-pressed="true"]{color:var(--gold,#c7aa7b);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+#nav{margin-left:auto}
+@media(max-width:900px){.lang{order:2;margin-left:auto;margin-right:4px}#hdr .burger{order:3}.lang span{display:none}.lang button[aria-pressed="true"]{display:none}.lang button{border:1px solid var(--gold,#c7aa7b);color:var(--gold,#c7aa7b);padding:6px 10px;min-height:34px}}
+@media(max-width:420px){#hdr .brand{font-size:21px;letter-spacing:.11em}#hdr .brand small{letter-spacing:.42em}}`;document.head.appendChild(st);
+
+const hdr=document.getElementById('hdr'),burger=document.getElementById('burger');
+const sw=document.createElement('div');sw.className='lang';sw.setAttribute('role','group');sw.setAttribute('aria-label',L==='en'?'Language':'Idioma');
+sw.innerHTML=`<button type="button" data-l="pt" aria-pressed="${L==='pt'}" lang="pt-BR" title="Português">PT</button><span aria-hidden="true">|</span><button type="button" data-l="en" aria-pressed="${L==='en'}" lang="en" title="English">EN</button>`;
+const navEl=document.getElementById('nav');if(hdr)hdr.insertBefore(sw,navEl?navEl.nextSibling:null);
+sw.addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(!b||b.dataset.l===L)return;
+  try{localStorage.setItem(KEY,b.dataset.l)}catch(x){}
+  const u=new URL(location.href);u.searchParams.delete('lang');if(b.dataset.l==='en')u.searchParams.set('lang','en');location.replace(u.toString());});
+if(L!=='en')return;
+document.documentElement.lang='en';
+
+/* ---------- Títulos das obras e álbuns ---------- */
+const NAMES={
+ 'Esperando o trem':'Waiting for the Train',
+ 'O palhaço está pronto':'The Clown Is Ready',
+ 'Lula – Último ato de campanha 2026':'Lula – Final Campaign Rally 2026',
+ 'Homem-Aranha do PT 2026':'The PT Spider-Man 2026',
+ 'Farricocos':'Farricocos',
+ 'O Peão':'The Pawn',
+ 'Levitar':'Levitate',
+ 'Estação Palhaço':'Clown Station',
+ 'Banda do Metrô':'The Subway Band'
+};
+const N=t=>NAMES[t]||t;
+
+/* ---------- Textos fixos ---------- */
+const D={
+ 'Pular para o conteúdo':'Skip to content',
+ 'Portfólio':'Portfolio','Contando Histórias':'Telling Stories','O fotógrafo':'The photographer','Loja Fine Art':'Fine Art Shop','Contato':'Contact',
+ 'Contando':'Telling','Histórias':'Stories','Loja':'Fine Art','Fine Art':'Shop',
+ 'FOTOGRAFIA':'PHOTOGRAPHY',
+ 'Este site precisa de JavaScript para funcionar. Fale diretamente pelo WhatsApp: (86) 98886-2416.':'This website needs JavaScript to work. Reach me directly on WhatsApp: +55 86 98886-2416.',
+ 'Thiago Botelho · Fotografia':'Thiago Botelho · Photography',
+ 'O olhar que':'The gaze that','permanece.':'endures.',
+ 'Fotografias que transformam instantes em memória. Conheça meu trabalho.':'Photographs that turn moments into memories. Discover my work.',
+ 'Fotografias que transformam instantes em memória.':'Photographs that turn moments into memories.',
+ 'Explorar portfólio':'Explore portfolio','Role':'Scroll',
+ 'Álbuns':'Albums','Fotografias':'Photographs','Obras Fine Art':'Fine Art works',
+ 'Coleção Fine Art':'Fine Art collection','Obras em destaque':'Featured works',
+ 'Arraste, deslize ou use as setas. Toque na obra em destaque para conhecê-la na loja.':'Drag, swipe or use the arrows. Tap the featured work to see it in the shop.',
+ 'Conhecer na loja':'See it in the shop',
+ 'Explore meu trabalho':'Explore my work','Histórias em imagens':'Stories in pictures',
+ 'Cada álbum conta uma história. Role, observe e acompanhe cada momento do começo ao fim.':'Every album tells a story. Scroll, look closely and follow each moment from beginning to end.',
+ 'Fotografia · Memória · Emoção':'Photography · Memory · Emotion',
+ 'Por trás de cada fotografia, existe uma história que merece ser contada. Descubra encontros, memórias e os momentos que dão sentido às imagens.':'Behind every photograph there is a story worth telling. Discover the encounters, memories and moments that give these images their meaning.',
+ 'Conheça as histórias':'Discover the stories',
+ 'Coleção autoral':'Signature collection',
+ 'O que é fotografia Fine Art?':'What is Fine Art photography?',
+ 'Fine Art é a fotografia apresentada como obra de arte, com atenção especial à expressão artística, à fidelidade das cores e à qualidade da impressão. É uma forma de transformar uma imagem autoral em uma peça para apreciar, colecionar e expor.':'Fine Art is photography presented as a work of art, with special care for artistic expression, colour accuracy and print quality. It turns a personal image into a piece to admire, collect and display.',
+ 'Nesta coleção, as fotografias são impressas em papel Canson Rag Photographique 310 g/m², no formato A3, e acompanham certificado de autenticidade e moldura de brinde.':'In this collection, photographs are printed on Canson Rag Photographique 310 g/m² paper in A3 size, and come with a certificate of authenticity and a complimentary frame.',
+ 'Entrar na loja':'Visit the shop',
+ 'Papel Canson Rag Photographique 310g':'Canson Rag Photographique 310g paper',
+ 'Impressão Fine Art em papel de qualidade museológica.':'Fine Art printing on museum-grade paper.',
+ 'Certificado de Autenticidade':'Certificate of Authenticity',
+ 'Cada obra acompanha seu certificado de autenticidade.':'Every work comes with its own certificate of authenticity.',
+ 'Brinde: moldura':'Gift: a frame',
+ 'Uma moldura de brinde para valorizar sua fotografia.':'A complimentary frame to show off your photograph.',
+ 'Impressão em papel A3':'Printed on A3 paper',
+ '29,7 × 42 cm. Medida da folha de papel; a área da fotografia pode variar conforme as margens e o enquadramento.':'29.7 × 42 cm (11.7 × 16.5 in). This is the paper size; the image area may vary with the margins and framing.',
+ 'Por trás da câmera':'Behind the camera',
+ '“Fotografar é declarar: Eu vivi aquele momento.”':'“To photograph is to declare: I lived that moment.”',
+ 'Sempre fui movido pelo desejo de guardar instantes preciosos: de celebrações marcantes a pequenos gestos espontâneos do dia a dia. Quando adolescente, antes mesmo de entender o conceito técnico da golden hour, a luz do entardecer já era meu espetáculo favorito.':'I have always been driven by the wish to keep precious moments: from memorable celebrations to small, spontaneous everyday gestures. As a teenager, long before I understood the technical idea of the golden hour, the late-afternoon light was already my favourite show.',
+ 'A paixão se transformou em olhar artístico ao registrar a intensidade dos palcos e espetáculos de dança. Esse encanto amador logo pediu rigor técnico: em 2023, sob a orientação e amizade do fotógrafo Regis Falcão, iniciei minha imersão na fotografia profissional.':'That passion became an artistic eye as I captured the intensity of stages and dance performances. This amateur fascination soon called for technical rigour: in 2023, under the guidance and friendship of photographer Regis Falcão, I immersed myself in professional photography.',
+ 'Mais do que imagens, entrego a oportunidade de reviver o que foi sentido. Quero contar a sua história através de um olhar atento, técnico e autêntico.':'More than images, I offer the chance to relive what was felt. I want to tell your story through an attentive, technical and authentic eye.',
+ 'Entre em contato ↗':'Get in touch ↗',
+ 'Vamos conversar':'Let’s talk','Vamos contar a':'Shall we tell','sua história?':'your story?',
+ 'Ensaios, eventos, espetáculos e retratos. Fale comigo pelo WhatsApp e conte o que você imagina.':'Photo shoots, events, performances and portraits. Message me on WhatsApp and tell me what you have in mind.',
+ 'Chamar no WhatsApp ↗':'Message me on WhatsApp ↗',
+ 'Navegar':'Navigate',
+ 'Making of':'Making of','Próxima galeria':'Next gallery','Explorar':'Explore','← Voltar ao portfólio':'← Back to portfolio',
+ 'Da maquiagem ao personagem: o caminho de um artista até o palhaço.':'From make-up to character: an artist’s journey to becoming a clown.',
+ 'Quando os trabalhadores do Metrô sobem ao palco, a estação vira show e o público vira coro.':'When the subway workers take the stage, the station becomes a concert and the crowd becomes a choir.',
+ 'Fotografia · Vivências · Narrativas':'Photography · Experiences · Narratives',
+ 'Por trás de cada imagem existe uma história. Neste espaço, compartilho caminhos, encontros, bastidores e experiências que dão sentido ao meu olhar.':'Behind every image there is a story. Here I share the journeys, encounters, behind-the-scenes moments and experiences that shape the way I see.',
+ 'O vlog de Thiago Botelho':'Thiago Botelho’s vlog','Episódios':'Episodes',
+ 'Assistir no YouTube ↗':'Watch on YouTube ↗','Assistir diretamente no YouTube ↗':'Watch directly on YouTube ↗',
+ '← Página inicial':'← Home page','Ver portfólio':'View portfolio',
+ 'Coleção autoral · Impressão de qualidade museológica':'Signature collection · Museum-grade printing',
+ 'Mais que fotografias, obras para viver com você. Narrativas visuais apresentadas em impressões Fine Art, emolduradas e acompanhadas de certificado de autenticidade.':'More than photographs: works to live with. Visual stories presented as framed Fine Art prints, each with a certificate of authenticity.',
+ 'A obra original · proporção preservada · toque para ampliar':'The original work · original proportions · tap to enlarge',
+ 'A história por trás da imagem':'The story behind the image',
+ 'Fotografia autoral · Fine Art':'Signature photograph · Fine Art',
+ 'Uma pausa entre a partida e a chegada':'A pause between departure and arrival',
+ 'O instante em que o artista vira personagem':'The moment the artist becomes the character',
+ 'Uma presença que atravessa o tempo':'A presence that transcends time',
+ 'O instante antes do próximo movimento':'The instant before the next move',
+ 'A leveza como forma de expressão':'Lightness as a form of expression',
+ 'Esta obra faz parte de Estação Palhaço, um ensaio fotográfico com o palhaço Pexera realizado nas estações de trem de São Paulo.':'This work is part of Clown Station (Estação Palhaço), a photo series with the clown Pexera shot in São Paulo’s train stations.',
+ 'Sentado na plataforma, ao lado da mala, o palhaço aguarda o próximo trem sob o olhar das câmeras e a luz fria da noite. Entre trilhos, cabos e placas, a figura colorida transforma a espera em cena.':'Seated on the platform beside his suitcase, the clown waits for the next train under the gaze of the cameras and the cold night light. Among rails, cables and signs, the colourful figure turns waiting into a scene.',
+ 'Uma nuvem de pó branco atravessa o quadro no momento final da preparação. O gesto encerra a transformação: daqui em diante, quem segue viagem é o palhaço.':'A cloud of white powder crosses the frame in the final moment of preparation. The gesture completes the transformation: from here on, it is the clown who travels on.',
+ 'Da série Estação Palhaço, ensaio fotográfico de Thiago Botelho.':'From the Clown Station series, a photo essay by Thiago Botelho.',
+ 'Os farricocos são personagens encapuzados que, vestidos com túnicas compridas e capuzes cônicos, percorrem as ruas à luz de tochas. Sua indumentária remete a antigas tradições penitenciais de origem medieval; na Procissão do Fogaréu, eles representam os soldados que saíram à procura de Jesus para prendê-lo.':'The farricocos are hooded figures who, dressed in long tunics and conical hoods, walk the streets by torchlight. Their attire recalls ancient penitential traditions of medieval origin; in the Procession of the Fogaréu, they represent the soldiers who went out in search of Jesus to arrest him.',
+ 'Em Caxias, no Maranhão, essa representação ganha vida durante a Semana Santa: com as luzes apagadas, tochas acesas e o som dos tambores, o cortejo atravessa o Centro Histórico e transforma as ruas em um palco de fé, memória e cultura popular. A tradição do Fogaréu remonta a séculos passados, enquanto a encenação caxiense contemporânea começou em 2003 e se consolidou como patrimônio cultural imaterial do Maranhão.':'In Caxias, in the Brazilian state of Maranhão, this tradition comes alive during Holy Week: with the lights off, torches lit and drums beating, the procession crosses the Historic Centre and turns the streets into a stage of faith, memory and popular culture. The Fogaréu tradition dates back centuries, while the contemporary Caxias re-enactment began in 2003 and has become part of Maranhão’s intangible cultural heritage.',
+ 'Nesta obra, a fotografia preserva o mistério e a força visual dessa celebração.':'In this work, the photograph preserves the mystery and visual power of this celebration.',
+ 'Contexto histórico baseado em informações oficiais da Prefeitura de Caxias (MA).':'Historical context based on official information from the City of Caxias (Maranhão, Brazil).',
+ 'Em O Peão, a simplicidade de uma peça de xadrez abre espaço para reflexões sobre escolha, direção e possibilidade. O olhar fotográfico transforma o elemento cotidiano em composição de presença e tensão: cada detalhe importa, e até o menor movimento pode alterar toda a partida.':'In The Pawn, the simplicity of a chess piece opens room for reflection on choice, direction and possibility. The photographic eye turns an everyday object into a composition of presence and tension: every detail matters, and even the smallest move can change the whole game.',
+ 'Levitar explora a sensação de suspensão, o intervalo entre o chão e o imaginário. Com delicadeza e força visual, a fotografia sugere liberdade, movimento e a beleza do que parece desafiar o peso das coisas. Uma imagem para respirar, olhar de novo e descobrir novos sentidos.':'Levitate explores the feeling of suspension, the space between the ground and the imagination. With delicacy and visual strength, the photograph suggests freedom, movement and the beauty of what seems to defy the weight of things. An image to breathe in, look at again and discover new meanings.',
+ 'Formato do papel':'Paper size','A3 · 29,7 × 42 cm':'A3 · 29.7 × 42 cm (11.7 × 16.5 in)',
+ 'Papel Fine Art':'Fine Art paper','Acabamento':'Finishing','Moldura de brinde + certificado de autenticidade':'Complimentary frame + certificate of authenticity',
+ 'Imagem':'Image','Proporção original preservada, com margens conforme o enquadramento':'Original proportions preserved, with margins according to the framing',
+ 'Peça única':'One of a kind','Arte exclusiva':'Exclusive artwork','Série numerada':'Numbered series','Edição especial':'Special edition','10 exemplares':'10 prints',
+ 'Pagamento via Pix ou em até 12x no cartão de crédito.':'Payment via Pix (Brazilian instant transfer) or up to 12 instalments by credit card.',
+ 'Frete grátis para todo o Brasil.':'Free shipping anywhere in Brazil.',
+ 'Frete calculado conforme o destino.':'Shipping calculated according to destination.',
+ 'Moldura de brinde':'Complimentary frame','+ certificado de autenticidade inclusos.':'+ certificate of authenticity included.',
+ 'Promoção: de R$ 250 por R$ 220.':'Special offer: from R$ 250 down to R$ 220.',
+ 'Tiragem 2/10.':'Print run 2/10.','Promoção · tiragem 2/10':'Special offer · print run 2/10',
+ 'Comprar pelo WhatsApp →':'Buy via WhatsApp →','Consultar pelo WhatsApp →':'Ask via WhatsApp →',
+ 'O valor de uma obra Fine Art':'The value of a Fine Art work','Feita para ser contemplada':'Made to be contemplated',
+ 'Impressão Fine Art sobre':'Fine Art print on',
+ ', papel de algodão de qualidade museológica, escolhido por sua superfície sofisticada, reprodução tonal e vocação para conservação. Impressão em folha A3 (29,7 × 42 cm), respeitando a proporção original de cada fotografia.':', a museum-grade cotton paper chosen for its refined surface, tonal reproduction and archival quality. Printed on A3 sheets (29.7 × 42 cm), respecting each photograph’s original proportions.',
+ 'Na edição limitada, a série é de seis exemplares numerados (1/6 a 6/6), sujeitos à disponibilidade. A modalidade exclusiva é apresentada como peça única, mediante confirmação com o artista.':'The limited edition is a series of six numbered prints (1/6 to 6/6), subject to availability. The exclusive option is offered as a one-of-a-kind piece, upon confirmation with the artist.',
+ 'Em ambas as modalidades, a moldura é um presente e o certificado de autenticidade acompanha a obra.':'In both options, the frame is a gift and the work comes with a certificate of authenticity.',
+ 'Escolha a obra':'Choose the work','Defina a obra e a modalidade: arte exclusiva ou edição limitada.':'Pick the work and the option: exclusive artwork or limited edition.',
+ 'Fale com o artista':'Talk to the artist','Pelo WhatsApp, confirme disponibilidade e os detalhes do pedido.':'On WhatsApp, confirm availability and the order details.',
+ 'Pague e receba':'Pay and receive','Pix ou até 12x no cartão. Moldura de brinde e certificado inclusos.':'Pix or up to 12 card instalments. Complimentary frame and certificate included.',
+ 'Fotografia indisponível':'Photograph unavailable',
+ /* atributos */
+ 'Thiago Botelho Fotografia, página inicial':'Thiago Botelho Photography, home page',
+ 'Abrir menu':'Open menu','Fechar menu':'Close menu','Principal':'Main','Apresentação':'Introduction',
+ 'Retrato em preto e branco do fotógrafo Thiago Botelho, de perfil':'Black-and-white profile portrait of photographer Thiago Botelho',
+ 'Obras Fine Art em destaque':'Featured Fine Art works','carrossel':'carousel',
+ 'Obra anterior':'Previous work','Próxima obra':'Next work',
+ 'Casal idoso compartilhando um momento de carinho e alegria':'Elderly couple sharing a moment of affection and joy',
+ 'Obras da Loja Fine Art':'Works in the Fine Art Shop','Diferenciais da Loja Fine Art':'Fine Art Shop highlights',
+ 'Retrato do fotógrafo Thiago Botelho':'Portrait of photographer Thiago Botelho',
+ 'Falar pelo WhatsApp':'Message on WhatsApp','Visualização ampliada':'Enlarged view',
+ 'Fechar':'Close','Foto anterior':'Previous photo','Próxima foto':'Next photo',
+ 'Outros álbuns':'Other albums','Obras':'Works','Vídeo':'Video'
+};
+for(const k in NAMES)D[k]=NAMES[k];
+
+/* ---------- Textos com números ou nomes ---------- */
+const R=[
+ [/^(\d+) \/ ÁLBUM$/,(m,a)=>`${a} / ALBUM`],
+ [/^(\d+) de (\d+)$/,(m,a,b)=>`${a} of ${b}`],
+ [/^(\d+) fotografias$/,(m,a)=>`${a} photographs`],
+ [/^Role para ver as (\d+) fotografias$/,(m,a)=>`Scroll to see all ${a} photographs`],
+ [/^(\d+) episódios$/,(m,a)=>`${a} episodes`],
+ [/^Episódio (\d+)$/,(m,a)=>`Episode ${a}`],
+ [/^Contando Histórias · (\d+)$/,(m,a)=>`Telling Stories · ${a}`],
+ [/^Obra autoral · Thiago Botelho · (\d+)$/,(m,a)=>`Signature work · Thiago Botelho · ${a}`],
+ [/^Edição limitada · (\d+)\/6$/,(m,a)=>`Limited edition · ${a}/6`],
+ [/^de R\$ ([\d.,]+)$/,(m,a)=>`was R$ ${a}`],
+ [/^© (\d{4}) Thiago Botelho Fotografia\. Todos os direitos reservados\.$/,(m,a)=>`© ${a} Thiago Botelho Fotografia. All rights reserved.`],
+ [/^WhatsApp · \(86\) 98886-2416$/,()=>'WhatsApp · +55 86 98886-2416'],
+ [/^Ampliar fotografia (\d+) de (\d+)$/,(m,a,b)=>`Enlarge photograph ${a} of ${b}`],
+ [/^(.+) — fotografia (\d+), de Thiago Botelho$/,(m,a,b)=>`${N(a)} — photograph ${b}, by Thiago Botelho`],
+ [/^(.+) — fotografia (\d+) de (\d+)$/,(m,a,b,c)=>`${N(a)} — photograph ${b} of ${c}`],
+ [/^Capa do álbum (.+)$/,(m,a)=>`${N(a)} album cover`],
+ [/^Carrossel de (\d+) obras\. Use as setas do teclado para navegar\.$/,(m,a)=>`Carousel of ${a} works. Use the arrow keys to navigate.`],
+ [/^(.+) — conhecer na Loja Fine Art$/,(m,a)=>`${N(a)} — see it in the Fine Art Shop`],
+ [/^Mostrar (.+)$/,(m,a)=>`Show ${N(a)}`],
+ [/^Ampliar a obra (.+)$/,(m,a)=>`Enlarge the work ${N(a)}`],
+ [/^Fotografia Fine Art (.+), obra original de Thiago Botelho$/,(m,a)=>`Fine Art photograph ${N(a)}, an original work by Thiago Botelho`],
+ [/^Obra (.+)$/,(m,a)=>NAMES[a]?`Work: ${N(a)}`:null],
+ [/^Reproduzir vídeo: (.+)$/,(m,a)=>`Play video: ${tr(a)}`],
+ [/^Vídeo da obra (.+)$/,(m,a)=>`Video of the work ${N(a)}`],
+ [/^Making of · (.+)$/,(m,a)=>`Making of · ${N(a)}`]
+];
+function tr(s){
+  if(s==null)return s;const t=s.trim();if(!t)return s;
+  let out=Object.prototype.hasOwnProperty.call(D,t)?D[t]:null;
+  if(out==null)for(const [re,f] of R){const m=t.match(re);if(m){const r=f(...m);if(r!=null){out=r;break}}}
+  if(out==null)return s;
+  const lead=s.match(/^\s*/)[0],trail=s.match(/\s*$/)[0];return lead+out+trail;
+}
+
+/* ---------- Mensagens de WhatsApp ---------- */
+function trWa(msg){
+  let m;
+  if(msg==='Olá! Conheci seu site e gostaria de conversar sobre um ensaio fotográfico ou solicitar informações sobre seus serviços.')
+    return 'Hello! I found your website and would like to talk about a photo shoot or ask for information about your services.';
+  if(m=msg.match(/^Olá! Gostaria de adquirir a obra Fine Art "(.+)" na modalidade Arte exclusiva — R\$ ([\d.,]+) com frete grátis\./))
+    return `Hello! I would like to buy the Fine Art work "${N(m[1])}" ("${m[1]}") as an Exclusive artwork — R$ ${m[2]} with free shipping. Could you confirm availability and the order details?`;
+  if(m=msg.match(/^Olá! Gostaria de adquirir a obra Fine Art "(.+)" na modalidade Edição limitada (\d+\/\d+) — R\$ ([\d.,]+) \+ frete\./))
+    return `Hello! I would like to buy the Fine Art work "${N(m[1])}" ("${m[1]}") as a Limited edition ${m[2]} — R$ ${m[3]} + shipping. Could you confirm availability and the order details?`;
+  if(m=msg.match(/^Olá! Gostaria de adquirir a obra Fine Art "(.+)" — Edição especial, R\$ ([\d.,]+) \+ frete \(promoção\)\./))
+    return `Hello! I would like to buy the Fine Art work "${N(m[1])}" ("${m[1]}") — Special edition, R$ ${m[2]} + shipping (special offer). Could you confirm availability and the order details?`;
+  return null;
+}
+
+/* ---------- Aplicação na página ---------- */
+const ATTRS=['alt','aria-label','title','placeholder','aria-roledescription'];
+function trEl(el){
+  if(el.nodeType!==1)return;
+  for(const a of ATTRS){if(el.hasAttribute(a)){const v=el.getAttribute(a),n=tr(v);if(n!==v)el.setAttribute(a,n)}}
+  if(el.tagName==='A'){const h=el.getAttribute('href')||'';
+    if(h.includes('wa.me/')){try{const u=new URL(h,location.href),t=u.searchParams.get('text');if(t){const n=trWa(t);if(n){u.searchParams.set('text',n);el.setAttribute('href',u.toString())}}}catch(e){}}}
+}
+function walk(root){
+  if(root.nodeType===3){const n=tr(root.nodeValue);if(n!==root.nodeValue)root.nodeValue=n;return}
+  if(root.nodeType!==1)return;
+  if(/^(SCRIPT|STYLE|NOSCRIPT)$/.test(root.tagName)&&root.tagName!=='NOSCRIPT')return;
+  trEl(root);
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;
+  while(n=w.nextNode()){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}else trEl(n)}
+}
+function trTitle(){const p=document.title.split(' | ');const n=p.map(x=>x==='Thiago Botelho Fotografia'?x:x==='O olhar que permanece'?'The gaze that endures':tr(x)).join(' | ');if(n!==document.title)document.title=n}
+walk(document.body);trTitle();
+const mo=new MutationObserver(list=>{for(const r of list){
+  if(r.type==='childList')r.addedNodes.forEach(walk);
+  else if(r.type==='characterData')walk(r.target);
+  else if(r.type==='attributes')trEl(r.target);
+}});
+mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS.concat(['href'])});
+const tEl=document.querySelector('title');if(tEl)new MutationObserver(trTitle).observe(tEl,{childList:true,characterData:true,subtree:true});
+})();
+
+</script>
 </body>
 </html>
