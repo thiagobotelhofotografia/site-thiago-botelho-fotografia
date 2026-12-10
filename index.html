@@ -398,10 +398,10 @@ const BASE_TITLE='Thiago Botelho Fotografia';
 
 /* ---------- Data ---------- */
 const GALS=[
- {slug:'ccxp26',n:'CCXP26',cover:'ccxp26',noTop:true,d:'Nos corredores da CCXP26, o traço ganha vida: artistas, fãs e o encontro de quem faz e de quem ama os quadrinhos.'},
+ {slug:'ccxp2026',dir:'ccxp26',n:'CCXP26',cover:'ccxp26',noTop:true,d:'Nos corredores da CCXP26, o traço ganha vida: artistas, fãs e o encontro de quem faz e de quem ama os quadrinhos.'},
  {slug:'estacao-palhaco',n:'Estação Palhaço',cover:'estacao',noTop:true,video:'exDAIcDJPdM',d:'Da maquiagem ao personagem: o caminho de um artista até o palhaço.'},
  {slug:'banda-do-metro',n:'Banda do Metrô',cover:'bandametro',noTop:true,d:'Quando os trabalhadores do Metrô sobem ao palco, a estação vira show e o público vira coro.'}
-].map(g=>({...g,files:FILES[g.slug]}));
+].map(g=>({...g,files:FILES[g.dir||g.slug]}));
 const TOTAL=GALS.reduce((a,g)=>a+g.files.length,0);
 
 const EPS=['xmVdRRU-N4U','EGB0GdBgYm0','lcCqiS92HSM','QBTFdW_82YI','vDCs1odjQpI','oS0RCppWBWU','exDAIcDJPdM','ITm0K8K20Uc'];
@@ -517,10 +517,10 @@ function gallery(slug){
   const g=GALS[i], nx=GALS[(i+1)%GALS.length];
   return `<div class="view">
   <section class="ph-hero"><div class="crumb"><a href="#/portfolio">Portfólio</a><span>/</span><span>${pad(i+1)} de ${pad(GALS.length)}</span></div><h1>${esc(g.n)}</h1><p>${esc(g.d)}</p><span class="count">${g.files.length} fotografias</span></section>
-  ${g.video?`<div class="album-video"><span class="eyebrow">Making of</span>${vid(g.video,'Making of · '+g.n)}</div>`:''}${g.noTop?'':`<figure class="album-cover"><img src="imagens/${g.slug}/capa.jpg" alt="Capa do álbum ${esc(g.n)}"></figure>`}
+  ${g.video?`<div class="album-video"><span class="eyebrow">Making of</span>${vid(g.video,'Making of · '+g.n)}</div>`:''}${g.noTop?'':`<figure class="album-cover"><img src="imagens/${g.dir||g.slug}/capa.jpg" alt="Capa do álbum ${esc(g.n)}"></figure>`}
   <section class="sec" style="padding-top:20px;padding-inline:0">
     ${GALS.length>1?`<nav class="chips" aria-label="Outros álbuns">${GALS.map(x=>`<a class="chip" href="#/galeria/${x.slug}" ${x.slug===slug?'aria-current="page"':''}>${esc(x.n)}</a>`).join('')}</nav>`:''}
-    <div class="stack" id="mas" data-g="${g.slug}">${g.files.map((f,k)=>`<button class="ph" type="button" data-i="${k}" data-n="${pad(k+1)}" aria-label="Ampliar fotografia ${k+1} de ${g.files.length}"><img src="imagens/${g.slug}/${encodeURI(f)}" alt="${esc(g.n)} — fotografia ${k+1}, de Thiago Botelho" loading="lazy" decoding="async"></button>`).join('')}</div>
+    <div class="stack" id="mas" data-g="${g.slug}">${g.files.map((f,k)=>`<button class="ph" type="button" data-i="${k}" data-n="${pad(k+1)}" aria-label="Ampliar fotografia ${k+1} de ${g.files.length}"><img src="imagens/${g.dir||g.slug}/${encodeURI(f)}" alt="${esc(g.n)} — fotografia ${k+1}, de Thiago Botelho" loading="lazy" decoding="async"></button>`).join('')}</div>
     ${GALS.length>1?`<a class="next-g" href="#/galeria/${nx.slug}"><img src="${IMG[nx.cover].uri}" alt=""><div><span class="eyebrow">Próxima galeria</span><h3>${esc(nx.n)}</h3><span class="l">Explorar ${arrow}</span></div></a>`:`<div style="text-align:center;padding:40px var(--pad) 0"><a class="btn" href="#/portfolio">← Voltar ao portfólio</a></div>`}
   </section></div>`;
 }
@@ -654,7 +654,7 @@ function initGallery(){
   const g=GALS.find(x=>x.slug===mas.dataset.g);
   mas.addEventListener('click',e=>{
     const b=e.target.closest('.ph');if(!b||b.classList.contains('bad'))return;
-    LB.open(g.files.map(f=>({src:`imagens/${g.slug}/${encodeURI(f)}`,cap:g.n})),+b.dataset.i,b);
+    LB.open(g.files.map(f=>({src:`imagens/${g.dir||g.slug}/${encodeURI(f)}`,cap:g.n})),+b.dataset.i,b);
   });
 }
 const LB=(()=>{
