@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Moresi Motors · Entrega de fotos</title>
+<meta name="claude:search" content="Página privada de entrega de fotos automotivas, protegida por senha. Depois da senha, abre uma galeria editorial escura com foto de capa em tela cheia, visualização ampliada e download de cada foto ou de todas em zip. Parece a galeria de cliente de um estúdio de fotografia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet luxury, a private viewing room after hours.
+   IDEA: the printed portfolio a studio hands a client in a black box.
+   PICTURE: the cover photo full bleed, then the series set like a book spread.
+   COLOUR and TYPE: graphite black, warm white, Moresi green only as a hairline; Cormorant Garamond + Manrope.
+   LAYOUT: gate, cover, justified rows of photos, signature footer. */
+:root{color-scheme:dark;--bg:#0b0b0c;--bg2:#121214;--ink:#f2efe9;--mute:#8d8a84;--line:#26262a;--verde:#7cc313;--serif:"Cormorant Garamond",Georgia,serif;--sans:"Manrope",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);font-weight:300;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block}
+@keyframes sobe{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:40px 24px;background:radial-gradient(ellipse at 50% 30%,#1b1b1e 0%,var(--bg) 65%)}
+.g-box{width:100%;max-width:400px;text-align:center;animation:sobe 1s ease both}
+.g-logo{width:200px;max-width:60%;margin:0 auto}
+.g-fio{width:1px;height:56px;background:linear-gradient(var(--verde),transparent);margin:34px auto 30px}
+.g-tit{font:300 italic clamp(30px,6vw,40px)/1.1 var(--serif);margin-bottom:10px}
+.g-sub{color:var(--mute);font-size:14px;margin-bottom:38px}
+.g-form{display:flex;flex-direction:column;gap:18px}
+.g-form input{background:transparent;border:0;border-bottom:1px solid #3a3a40;color:var(--ink);font:400 17px var(--sans);padding:12px 4px;text-align:center;letter-spacing:.2em;outline:none;transition:border-color .3s;border-radius:0}
+.g-form input:focus{border-color:var(--verde)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 30px;border:1px solid var(--ink);background:var(--ink);color:#0b0b0c;font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .3s,color .3s;text-decoration:none;border-radius:0}
+.btn:hover{background:transparent;color:var(--ink)}
+.btn:focus-visible,.g-form input:focus-visible,button:focus-visible,a:focus-visible{outline:1px solid var(--verde);outline-offset:4px}
+.btn[disabled]{opacity:.5;cursor:wait}
+.btn.vazado{background:transparent;color:var(--ink)}
+.btn.vazado:hover{background:var(--ink);color:#0b0b0c}
+.g-erro{color:#e57373;font-size:14px;min-height:22px}
+.g-rod{margin-top:56px;color:#55534f;font-size:13px}
+</style>
+<section id="gate">
+  <div class="g-box">
+    <img class="g-logo" src="logo.png" alt="Moresi Motors">
+    <div class="g-fio"></div>
+    <h1 class="g-tit">Entrega privada</h1>
+    <p class="g-sub">Digite a senha para ver as fotos.</p>
+    <form class="g-form" id="form" autocomplete="off">
+      <input id="senha" type="password" placeholder="Senha" aria-label="Senha" required>
+      <button class="btn" id="entrar" type="submit">Acessar fotos</button>
+      <p class="g-erro" id="erro" role="alert"></p>
+    </form>
+    <p class="g-rod">Fotografia por Thiago Botelho</p>
+  </div>
+</section>
+
+<main id="app" hidden>
+
+<style>
+.capa{position:relative;height:100vh;height:100svh;min-height:520px;overflow:hidden;cursor:zoom-in}
+.capa img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 2.4s cubic-bezier(.2,.7,.2,1)}
+.capa.ok img{transform:none}
+.capa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,11,12,.55) 0%,rgba(11,11,12,0) 28%,rgba(11,11,12,0) 50%,rgba(11,11,12,.92) 100%);pointer-events:none}
+.c-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:28px max(5vw,20px)}
+.c-top img{width:120px;height:auto;transform:none}
+.c-top span{font-size:13px;color:rgba(242,239,233,.75)}
+.c-txt{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:0 max(5vw,20px) clamp(36px,7vh,72px);animation:sobe 1.2s .3s ease both}
+.c-cli{display:flex;align-items:center;gap:14px;font-size:14px;color:rgba(242,239,233,.8);margin-bottom:14px}
+.c-cli::before{content:"";width:36px;height:1px;background:var(--verde)}
+.c-tit{font:300 clamp(44px,8vw,104px)/.98 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.c-tit em{font-style:italic}
+.c-pe{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:20px;font-size:14px;color:rgba(242,239,233,.7)}
+</style>
+<header class="capa" id="capa">
+  <div class="c-top"><img src="logo.png" alt="Moresi Motors"><span id="cData"></span></div>
+  <img id="capaImg" alt="Foto de capa">
+  <div class="c-txt">
+    <p class="c-cli" id="cCli">Moresi Motors</p>
+    <h2 class="c-tit" id="cTit"></h2>
+    <div class="c-pe"><span id="cQtd"></span><span>Fotografia por Thiago Botelho</span></div>
+  </div>
+</header>
+
+<style>
+.barra{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;padding:clamp(40px,6vw,80px) max(5vw,20px) clamp(28px,4vw,48px);max-width:1440px;margin:0 auto}
+.b-txt{max-width:560px}
+.b-txt h3{font:300 clamp(28px,3.4vw,40px)/1.1 var(--serif);margin-bottom:10px}
+.b-txt p{color:var(--mute);font-size:15px}
+.b-acao{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.b-acao small{color:var(--mute);font-size:13px}
+@media(max-width:600px){.b-acao{align-items:stretch;width:100%}.b-acao .btn{width:100%}}
+</style>
+<section class="barra">
+  <div class="b-txt">
+    <h3>A série completa</h3>
+    <p>Toque em uma foto para ver em tela cheia. Todas as fotos podem ser baixadas em alta resolução, uma por uma ou de uma vez.</p>
+  </div>
+  <div class="b-acao">
+    <button class="btn" id="zipBtn" type="button">Baixar todas</button>
+    <small id="zipInfo"></small>
+  </div>
+</section>
+
+<style>
+.galeria{display:flex;flex-direction:column;gap:clamp(8px,1vw,14px);padding:0 max(5vw,20px);max-width:1440px;margin:0 auto}
+.linha{display:flex;gap:clamp(8px,1vw,14px)}
+.foto{position:relative;overflow:hidden;background:var(--bg2);cursor:zoom-in;opacity:0;transform:translateY(24px);transition:opacity 1s ease,transform 1s ease}
+.foto.vis{opacity:1;transform:none}
+.foto img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .6s}
+.foto:hover img{transform:scale(1.025)}
+.f-acao{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:linear-gradient(transparent,rgba(0,0,0,.6));opacity:0;transition:opacity .4s}
+.foto:hover .f-acao,.foto:focus-within .f-acao{opacity:1}
+.f-num{font:italic 300 20px var(--serif)}
+.f-dl{min-height:40px;padding:0 16px;background:rgba(11,11,12,.7);border:1px solid rgba(242,239,233,.35);color:var(--ink);font:500 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.f-dl:hover{border-color:var(--verde)}
+@media(hover:none){.f-acao{opacity:1;background:none;justify-content:flex-end;padding:10px}.f-num{display:none}}
+@media(max-width:600px){.linha{flex-direction:column}.foto{flex:none!important}}
+</style>
+<section class="galeria" id="galeria" aria-label="Fotos"></section>
+
+<style>
+.assin{margin-top:clamp(80px,12vw,160px);border-top:1px solid var(--line);padding:clamp(56px,8vw,100px) max(5vw,20px) 40px;background:linear-gradient(var(--bg),#070708)}
+.a-in{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:end}
+.a-lbl{color:var(--mute);font-size:14px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.a-lbl::before{content:"";width:36px;height:1px;background:var(--verde)}
+.a-nome{font:300 clamp(44px,7vw,92px)/.95 var(--serif)}
+.a-nome em{font-style:italic;color:#d9d5cd}
+.a-frase{color:var(--mute);margin-top:18px;max-width:420px}
+.a-links{list-style:none;display:flex;flex-direction:column}
+.a-links a{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .4s,border-color .4s}
+.a-links li:first-child a{border-top:1px solid var(--line)}
+.a-links a:hover{padding-left:10px;border-bottom-color:var(--verde)}
+.a-links b{font:400 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.a-links span{font:300 clamp(18px,2vw,22px) var(--serif);font-style:italic;text-align:right;overflow-wrap:anywhere}
+.a-base{max-width:1440px;margin:64px auto 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;color:#55534f;font-size:13px}
+@media(max-width:800px){.a-in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<footer class="assin">
+  <div class="a-in">
+    <div>
+      <p class="a-lbl">Fotografia</p>
+      <p class="a-nome">Thiago <em>Botelho</em></p>
+      <p class="a-frase">Obrigado pela confiança. Para novos ensaios, veja o portfólio completo ou fale comigo.</p>
+    </div>
+    <ul class="a-links">
+      <li><a href="https://www.thiagobotelhofotografia.com.br/#/portfolio" target="_blank" rel="noopener"><b>Portfólio</b><span>thiagobotelhofotografia.com.br</span></a></li>
+      <li><a href="https://www.instagram.com/thiagobotelhofotografia/" target="_blank" rel="noopener"><b>Instagram</b><span>@thiagobotelhofotografia</span></a></li>
+      <li><a href="https://wa.me/5586988862416" target="_blank" rel="noopener"><b>WhatsApp</b><span>(86) 98886-2416</span></a></li>
+    </ul>
+  </div>
+  <div class="a-base"><span>© Thiago Botelho Fotografia</span><span id="aCli">Entrega exclusiva para Moresi Motors</span></div>
+</footer>
+
+</main>
+
+<style>
+#lb{position:fixed;inset:0;z-index:50;background:rgba(7,7,8,.97);display:none;flex-direction:column}
+#lb.on{display:flex;animation:sobe .4s ease both}
+.l-top{display:flex;justify-content:space-between;align-items:center;padding:14px max(3vw,14px);gap:12px}
+.l-cont{font:italic 300 20px var(--serif);color:var(--mute)}
+.l-cont b{color:var(--ink);font-weight:300}
+.l-acoes{display:flex;gap:10px;align-items:center}
+.l-x{width:48px;height:48px;background:none;border:0;color:var(--ink);font:300 34px/1 var(--sans);cursor:pointer}
+.l-palco{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:0 max(4vw,10px) 20px;touch-action:pan-y}
+.l-palco img{max-width:100%;max-height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;transition:opacity .3s}
+.l-nav{position:absolute;top:50%;transform:translateY(-50%);width:56px;height:88px;background:none;border:0;color:var(--ink);font:200 44px/1 var(--sans);cursor:pointer;opacity:.6;transition:opacity .3s}
+.l-nav:hover{opacity:1}
+.l-ant{left:0}.l-prox{right:0}
+@media(max-width:600px){.l-nav{display:none}.l-acoes .btn{padding:0 16px}}
+</style>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <div class="l-top">
+    <p class="l-cont" id="lbCont"></p>
+    <div class="l-acoes">
+      <button class="btn vazado" id="lbDl" type="button">Baixar</button>
+      <button class="l-x" id="lbX" type="button" aria-label="Fechar">×</button>
+    </div>
+  </div>
+  <div class="l-palco" id="lbPalco">
+    <button class="l-nav l-ant" id="lbAnt" type="button" aria-label="Anterior">‹</button>
+    <img id="lbImg" alt="">
+    <button class="l-nav l-prox" id="lbProx" type="button" aria-label="Próxima">›</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+/* As fotos ficam criptografadas (AES-256). Só a senha certa consegue abri-las. */
+const $ = id => document.getElementById(id);
+const SAL = "1e0dbf2f510698793a622b16a883e7dd", ITER = 250000;
+let chave = null, dados = null, fotos = [], atual = 0, dl = null;
+const webUrl = [];
+const nome2 = n => String(n).padStart(2, "0");
+const nomeDl = i => "MoresiMotors-911-CarreraT-" + nome2(i+1) + ".jpg";
+
+async function gerarChave(senha){
+  const sal = new Uint8Array(SAL.match(/../g).map(h => parseInt(h,16)));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:sal, iterations:ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+}
+async function abrirArq(nome){
+  const buf = await (await fetch(nome)).arrayBuffer();
+  return crypto.subtle.decrypt({name:"AES-GCM", iv:new Uint8Array(buf, 0, 12)}, chave, new Uint8Array(buf, 12));
+}
+async function webBlob(i){
+  if (!webUrl[i]) webUrl[i] = abrirArq("w" + nome2(i+1) + ".bin").then(b => URL.createObjectURL(new Blob([b], {type:"image/jpeg"})));
+  return webUrl[i];
+}
+async function original(i){
+  const partes = [];
+  for (let j = 1; j <= (fotos[i].partes || 1); j++) partes.push(await abrirArq("o" + nome2(i+1) + "-" + j + ".bin"));
+  return new Blob(partes, {type:"image/jpeg"});
+}
+const pinta = (img, i) => webBlob(i).then(u => { img.src = u; });
+
+async function abrir(senha){
+  chave = await gerarChave(senha);
+  dados = JSON.parse(new TextDecoder().decode(await abrirArq("dados.bin")));
+  fotos = dados.fotos || [];
+  $("cTit").textContent = dados.titulo || "";
+  $("cCli").textContent = dados.cliente || "";
+  $("cData").textContent = dados.data || "";
+  $("cQtd").textContent = fotos.length + " fotografias";
+  $("aCli").textContent = "Entrega exclusiva para " + (dados.cliente || "");
+  const ci = $("capaImg");
+  ci.onload = () => $("capa").classList.add("ok");
+  pinta(ci, 0);
+  montar();
+  $("gate").hidden = true; $("gate").style.display = "none";
+  $("app").hidden = false;
+  window.scrollTo(0,0);
+  try { sessionStorage.setItem("mm_acesso", senha); } catch(e) {}
+}
+
+function montar(){
+  const linhas = dados.linhas || fotos.slice(1).map((_,i)=>[i+2]);
+  const g = $("galeria"); g.textContent = "";
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("vis"); pinta(e.target.querySelector("img"), +e.target.dataset.i); io.unobserve(e.target); } }), {rootMargin:"0px 0px 200px 0px"});
+  for (const l of linhas){
+    const row = document.createElement("div"); row.className = "linha";
+    for (const n of l){
+      const i = n - 1, f = fotos[i]; if (!f) continue;
+      const d = document.createElement("figure");
+      d.className = "foto"; d.dataset.i = i; d.style.flex = (f.w / f.h) + " 1 0"; d.style.aspectRatio = f.w + "/" + f.h;
+      const im = document.createElement("img"); im.alt = "Foto " + n;
+      const ac = document.createElement("figcaption"); ac.className = "f-acao";
+      const nu = document.createElement("span"); nu.className = "f-num"; nu.textContent = nome2(n);
+      const b = document.createElement("button"); b.type = "button"; b.className = "f-dl"; b.textContent = "Baixar"; b.dataset.dl = i;
+      ac.append(nu, b); d.append(im, ac); row.append(d); io.observe(d);
+    }
+    g.append(row);
+  }
+  $("zipInfo").textContent = fotos.length + " fotos em alta resolução, num único .zip";
+}
+
+async function salvar(blob, nome){
+  if (dl) return dl.save({filename:nome, data:blob});
+  const u = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = u; a.download = nome; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+async function baixar(gerar, nome, btn){
+  const txt = btn ? btn.textContent : "";
+  if (btn){ btn.disabled = true; btn.textContent = "Preparando…"; }
+  try { await salvar(await gerar(btn), nome); }
+  catch(e) {
+    if (btn){ btn.disabled = false; btn.textContent = txt; }
+    if (e && e.code && e.code !== "declined" && btn){ btn.textContent = "Tente de novo"; setTimeout(()=>{btn.textContent = txt}, 2500); }
+    return false;
+  }
+  if (btn){ btn.disabled = false; btn.textContent = txt; }
+  return true;
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault(); $("erro").textContent = ""; $("entrar").disabled = true; $("entrar").textContent = "Abrindo…";
+  try { await abrir($("senha").value.trim().toLowerCase()); }
+  catch(_) { $("erro").textContent = "Senha incorreta. Tente novamente."; $("senha").select(); }
+  $("entrar").disabled = false; $("entrar").textContent = "Acessar fotos";
+});
+
+$("galeria").addEventListener("click", e => {
+  const b = e.target.closest("[data-dl]");
+  if (b){ e.stopPropagation(); const i = +b.dataset.dl; baixar(() => original(i), nomeDl(i), b); return; }
+  const f = e.target.closest(".foto"); if (f) mostrar(+f.dataset.i);
+});
+$("capa").addEventListener("click", () => mostrar(0));
+async function montarZip(btn){
+  const zip = new JSZip();
+  for (let i = 0; i < fotos.length; i++){
+    btn.textContent = "Preparando " + (i+1) + " de " + fotos.length + "…";
+    zip.file(nomeDl(i), await original(i));
+  }
+  btn.textContent = "Compactando…";
+  return zip.generateAsync({type:"blob", compression:"STORE"});
+}
+$("zipBtn").addEventListener("click", e => baixar(montarZip, dados.zip || "Fotos.zip", e.currentTarget));
+
+/* Visualização ampliada */
+function mostrar(i){
+  atual = (i + fotos.length) % fotos.length;
+  pinta($("lbImg"), atual); $("lbImg").alt = "Foto " + (atual+1);
+  $("lbCont").innerHTML = "<b>" + nome2(atual+1) + "</b> / " + nome2(fotos.length);
+  $("lb").classList.add("on"); document.body.style.overflow = "hidden";
+  webBlob((atual+1) % fotos.length);
+}
+function fechar(){ $("lb").classList.remove("on"); document.body.style.overflow = ""; }
+$("lbAnt").onclick = () => mostrar(atual-1);
+$("lbProx").onclick = () => mostrar(atual+1);
+$("lbX").onclick = fechar;
+$("lbDl").onclick = e => { const i = atual; baixar(() => original(i), nomeDl(i), e.currentTarget); };
+$("lbPalco").addEventListener("click", e => { if (e.target.id === "lbPalco") fechar(); });
+document.addEventListener("keydown", e => {
+  if (!$("lb").classList.contains("on")) return;
+  if (e.key === "Escape") fechar();
+  if (e.key === "ArrowLeft") mostrar(atual-1);
+  if (e.key === "ArrowRight") mostrar(atual+1);
+});
+let x0 = null;
+$("lbPalco").addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive:true});
+$("lbPalco").addEventListener("touchend", e => {
+  if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+  if (Math.abs(dx) > 50) mostrar(atual + (dx < 0 ? 1 : -1));
+});
+
+try { const s = sessionStorage.getItem("mm_acesso"); if (s) abrir(s).catch(()=>{}); } catch(e) {}
+const pegarDl = () => { if (!dl && window.claude && window.claude.use) window.claude.use("downloads").then(n => { dl = n; }).catch(()=>{}); };
+pegarDl(); window.addEventListener("load", pegarDl);
+}
+</script>
+</body>
+</html>
