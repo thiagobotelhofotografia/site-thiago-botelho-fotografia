@@ -121,6 +121,11 @@ body.locked main{display:none}
 .dlnote{font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
 .note{font-size:13px;color:var(--soft);margin:0 0 10px}
 .all{background:var(--ink);color:var(--bg)}
+.mini{margin:22px 0;border-radius:22px;padding:16px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;color:#fff}
+.mc0{background:var(--org)}.mc1{background:var(--sky)}.mc2{background:var(--pink)}
+.mini b{font:800 clamp(20px,2.6vw,26px)/1.15 "Baloo 2",Nunito,sans-serif}
+.mini span{display:flex;flex-wrap:wrap;gap:10px}
+.mini .wa{background:#25d366;color:#08311a}.mini .ig{background:#fff;color:#22180c}
 </style>
 <div id="gal" class="wrap"></div>
 
@@ -182,13 +187,12 @@ document.getElementById('promoEnd').append(promo('promoEnd'));
 
 const fotos=IDS.map((id,i)=>({id,i:i+1,c:cores[i%cores.length]}));
 const card=k=>{const f=fotos[k];return `<div class="ph"><button class="pic" data-k="${k}" style="background:${f.c}" aria-label="Abrir foto ${f.i}"><img loading="lazy" src="${th(f.id,600)}" alt="Foto ${f.i}"></button><div class="bar"><small>Foto ${f.i}</small><a class="btn dl" href="${dl(f.id)}" target="_blank" rel="noopener">Baixar</a></div></div>`};
-const half=Math.ceil(TOTAL/2);
-const gal=document.getElementById('gal');
-gal.innerHTML=`<section class="turma" id="fotos"><p class="note">Toque em uma foto para ampliar. O botão Baixar salva a foto original em alta qualidade.</p><div class="thead"><h2>Todas as fotos</h2><span>${TOTAL} fotos</span><a class="btn all dlall" href="${DRIVE}" target="_blank" rel="noopener">Baixar todas as fotos</a></div><div class="grid">${fotos.slice(0,half).map((_,k)=>card(k)).join('')}</div></section>`;
-gal.append(promo('promoMid'));
-const s2=document.createElement('section');s2.className='turma';
-s2.innerHTML=`<div class="grid">${fotos.slice(half).map((_,k)=>card(k+half)).join('')}</div><p style="text-align:center;margin-top:22px"><a class="btn all dlall" href="${DRIVE}" target="_blank" rel="noopener">Baixar todas as fotos</a></p><p class="dlnote">No Drive, clique em "Fazer download" para baixar todas em um arquivo .zip.</p>`;
-gal.append(s2);
+const N=40,msgs=['Gostou? Me siga e fale comigo!','Quer um ensaio da sua família? Chama no WhatsApp!','Veja mais trabalhos no meu Instagram!','Fotos de aniversário e eventos? Fale comigo!'];
+const banner=j=>`<div class="mini mc${j%3}"><b>${msgs[j%msgs.length]}</b><span><a class="btn wa" href="https://wa.me/5586988862416" target="_blank" rel="noopener">WhatsApp</a><a class="btn ig" href="https://www.instagram.com/thiagobotelhofotografia/" target="_blank" rel="noopener">Instagram</a></span></div>`;
+let html=`<section class="turma" id="fotos"><p class="note">Toque em uma foto para ampliar. O botão Baixar salva a foto original em alta qualidade.</p><div class="thead"><h2>Todas as fotos</h2><span>${TOTAL} fotos</span><a class="btn all dlall" href="${DRIVE}" target="_blank" rel="noopener">Baixar todas as fotos</a></div>`;
+for(let s=0,j=0;s<TOTAL;s+=N,j++){html+=`<div class="grid">${fotos.slice(s,s+N).map((_,k)=>card(k+s)).join('')}</div>`;if(s+N<TOTAL)html+=banner(j)}
+html+=`<p style="text-align:center;margin-top:22px"><a class="btn all dlall" href="${DRIVE}" target="_blank" rel="noopener">Baixar todas as fotos</a></p><p class="dlnote">No Drive, clique em "Fazer download" para baixar todas em um arquivo .zip.</p></section>`;
+const gal=document.getElementById('gal');gal.innerHTML=html;
 
 const lb=document.getElementById('lb'),pic=document.getElementById('lbPic');let cur=0;
 function show(k){cur=(k+fotos.length)%fotos.length;const f=fotos[cur];pic.style.background=f.c;pic.innerHTML=`<img src="${th(f.id,1600)}" alt="Foto ${f.i}">`;document.getElementById('lbDl').href=dl(f.id);lb.classList.add('on')}
