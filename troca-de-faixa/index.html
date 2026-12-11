@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotos Colégio Atos</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sun:#ffe11a;--org:#f2690d;--sky:#1f8fe8;--pink:#ff4f8b;--bg:light-dark(#fffdf3,#1b1610);--card:light-dark(#fff,#2a2218);--ink:light-dark(#22180c,#fff6e6);--soft:light-dark(#6b5a43,#d8c6a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;border:0;font:800 16px Nunito,sans-serif;cursor:pointer;text-decoration:none}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== Tela de senha ===== -->
+<style>
+#gate{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;background:var(--sun);background-image:radial-gradient(circle at 12% 18%,#fff8 0 60px,transparent 61px),radial-gradient(circle at 88% 80%,#f2690d55 0 120px,transparent 121px),radial-gradient(circle at 80% 15%,#1f8fe844 0 50px,transparent 51px),radial-gradient(circle at 15% 85%,#ff4f8b44 0 70px,transparent 71px)}
+#gate form{background:#fff;color:#22180c;border-radius:28px;padding:28px 24px;width:min(400px,100%);text-align:center;box-shadow:0 14px 0 #f2690d}
+#gate img{width:200px;border-radius:14px}
+#gate h1{font-size:32px;margin:12px 0 4px}
+#gate p{margin:0 0 16px;color:#6b5a43}
+#gate input{width:100%;font:700 18px Nunito,sans-serif;padding:12px 16px;border:3px solid #ffe11a;border-radius:16px;text-align:center;color:#22180c;background:#fffdf3}
+#gate .btn{width:100%;margin-top:12px;background:var(--org);color:#fff}
+#err{color:#c2185b;font-weight:800;min-height:24px;margin-top:8px}
+#gate small{display:block;margin-top:10px;color:#8a785f}
+body.locked main{display:none}
+</style>
+<div id="gate">
+  <form id="gf">
+    <img class="lg" src="data:," alt="Logo do Colégio Atos">
+    <h1>Oba, as fotos chegaram!</h1>
+    <p>Digite a senha que a escola enviou para ver e baixar as fotos.</p>
+    <input id="pw" type="password" autocomplete="off" placeholder="Senha" aria-label="Senha">
+    <button class="btn" type="submit">Ver as fotos</button>
+    <div id="err" role="alert"></div>
+      </form>
+</div>
+
+<main>
+<!-- ===== Topo ===== -->
+<style>
+.hero{background:var(--sun);color:#22180c;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%}
+.hero::before{width:340px;height:340px;background:var(--org);right:-90px;top:-120px;opacity:.9}
+.hero::after{width:180px;height:180px;background:var(--sky);left:-60px;bottom:-70px;opacity:.85}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-top:36px;padding-bottom:56px}
+.hero img{width:100%;max-width:440px;border-radius:24px;background:#fff;padding:10px;transform:rotate(-3deg);box-shadow:0 10px 0 #22180c22}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero p{font-size:18px;max-width:34em;margin:12px 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips a{background:#fff;color:#22180c;padding:8px 16px;border-radius:999px;font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.chips a:hover{background:#22180c;color:var(--sun)}
+.chips .dlall{background:var(--org);color:#fff}
+.hero .by{font-size:15px;font-weight:700;margin:14px 0 0}
+.wave{display:block;width:100%;height:40px;color:var(--bg)}
+@media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero img{max-width:300px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>As fotos chegaram!</h1>
+      <p>Que ano lindo! Aqui estão os momentos especiais das crianças do Colégio Atos. Abra cada foto e baixe em alta qualidade, sem marca d'água, ou baixe todas de uma vez.</p>
+      <nav class="chips" aria-label="Atalhos"><a href="#fotos">Ver as fotos</a><a class="dlall" href="https://drive.google.com/drive/folders/1GszfPoFdYjZjwJlegrpatPQypb4jO2Rn" target="_blank" rel="noopener">Baixar todas as fotos</a></nav>
+      <p class="by">Fotos por <a href="https://www.thiagobotelhofotografia.com.br">Thiago Botelho Fotografia</a></p>
+    </div>
+    <img class="lg" src="data:," alt="Logo do Colégio Atos">
+  </div>
+</header>
+
+<!-- ===== Bloco de divulgação (reutilizado 3x) ===== -->
+<style>
+.promo{padding:28px 0}
+.pbox{border-radius:28px;padding:26px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;color:#fff}
+.p1{background:var(--org)}.p2{background:var(--sky)}.p3{background:var(--pink)}
+.cam{width:84px;height:84px;border-radius:24px;background:#fff;display:grid;place-items:center}
+.pbox h2{font-size:clamp(26px,3.4vw,36px)}
+.pbox p{margin:6px 0 0;font-size:17px}
+.plinks{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.plinks .btn{background:#fff;color:#22180c;overflow-wrap:anywhere;text-align:center}
+.plinks .wa{background:#25d366;color:#08311a}
+.plinks span{display:block;font-size:12px;font-weight:700;opacity:.75}
+@media(max-width:820px){.pbox{grid-template-columns:minmax(0,1fr)}.plinks{justify-content:flex-start}.cam{width:64px;height:64px}}
+</style>
+<template id="promoT">
+  <section class="promo"><div class="wrap"><div class="pbox">
+    <div class="cam" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 48 48"><rect x="4" y="13" width="40" height="28" rx="7" fill="#22180c"/><rect x="15" y="7" width="18" height="9" rx="3" fill="#22180c"/><circle cx="24" cy="27" r="9" fill="#ffe11a"/><circle cx="24" cy="27" r="4.5" fill="#f2690d"/><circle cx="37" cy="19" r="2" fill="#fff"/></svg></div>
+    <div><h2 class="pt"></h2><p class="pp"></p></div>
+    <div class="plinks">
+      <a class="btn wa" href="https://wa.me/5586988862416">WhatsApp<span>(86) 98886-2416</span></a>
+      <a class="btn" href="https://www.instagram.com/thiagobotelhofotografia/">@thiagobotelhofotografia</a>
+      <a class="btn" href="https://www.thiagobotelhofotografia.com.br">thiagobotelhofotografia.com.br</a>
+    </div>
+  </div></div></section>
+</template>
+<div id="promoTop"></div>
+
+<!-- ===== Galeria ===== -->
+<style>
+.turma{padding:26px 0}
+.thead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:16px}
+.thead h2{font-size:clamp(30px,4vw,44px)}
+.thead span{font-weight:800;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.ph{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #22180c14;display:flex;flex-direction:column}
+.ph button.pic{border:0;padding:0;aspect-ratio:4/3;cursor:zoom-in;display:grid;place-items:center;color:#fff;font:800 15px Nunito,sans-serif;width:100%}
+.ph .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 14px}
+.ph .bar small{font-weight:700;color:var(--soft)}
+.dl{background:var(--sun);color:#22180c;padding:8px 14px;font-size:14px}
+.ph .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.dlnote{font-size:14px;color:var(--soft);text-align:center;margin:8px 0 0}
+.note{font-size:13px;color:var(--soft);margin:0 0 10px}
+.all{background:var(--ink);color:var(--bg)}
+</style>
+<div id="gal" class="wrap"></div>
+
+<!-- ===== Rodapé ===== -->
+<style>
+footer{background:#22180c;color:#fff6e6;padding:30px 0;margin-top:10px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center}
+footer img{width:120px;border-radius:10px;background:#fff;padding:4px}
+</style>
+<div id="promoEnd"></div>
+<footer><div class="wrap"><img class="lg" src="data:," alt="Colégio Atos"><span>Fotos exclusivas para as famílias do Colégio Atos, por <a href="https://www.thiagobotelhofotografia.com.br">Thiago Botelho Fotografia</a>. Por favor, não compartilhe o link e a senha.</span></div></footer>
+
+<!-- ===== Visualizador ===== -->
+<style>
+#lb{position:fixed;inset:0;z-index:40;background:#000d;display:none;place-items:center;padding:16px}
+#lb.on{display:grid}
+#lb .box{width:min(900px,100%);display:grid;gap:12px}
+#lbPic{aspect-ratio:3/2;overflow:hidden;border-radius:18px;display:grid;place-items:center;color:#fff;font:800 20px Nunito,sans-serif}
+#lb .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#lb .btn{background:#fff;color:#22180c}
+#lb .dl{background:var(--sun)}
+#lbPic img{width:100%;height:100%;object-fit:contain;background:#000}
+</style>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+  <div class="box">
+    <div id="lbPic"></div>
+    <div class="row">
+      <button class="btn" id="prev">‹ Anterior</button>
+      <a class="btn dl" id="lbDl" href="#" target="_blank" rel="noopener">Baixar esta foto</a>
+      <button class="btn" id="next">Próxima ›</button>
+      <button class="btn" id="close">Fechar</button>
+    </div>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const LOGO='data:image/jpeg;base64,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';
+document.querySelectorAll('img.lg').forEach(i=>i.src=LOGO);
+const PASS='atos2026';
+const IDS=["1TDDtPE3PEajJkgW59jMQHwP3iow2AWHJ", "1q75s6XC9IuLWM_9Jqo7eSSZTUopZ-AAu", "17Huh23GU2xceN753Vlllkz3oJxlBZ1bx", "1QAFqB9MTyhigItPAbQMVEsw6dz7W3u14", "1Pbdv-tWRLsTJZbilYFV6R7SiKDnY09WC", "14JD0gtl-rheRigazLDdMULyx7t_9dLS-", "1iNwMRInA3UfjQR8dTIJIPJP5YJn-hVPY", "1-coqBSg5MigVtpGWWUEHzMUM7_kF4ssS", "1Gq9wuC6tvMZcZ5k1S8Y6s1P1ZXZ3rJ2F", "10M63AzhwYGX5Ty677c05RbkMgNYn1h_c", "1T0dlKaZZT8a_RLn7Mgbv8ncPGBAQYK-r", "1HNx7zCZuRdILtt_N_S8jce-_OYlQX9nh", "19LYXUvTo2PhZRSpAUc_U5MVlRAM89I35", "18RxIF1Rd3is7rIjPvgg-ol7amq02NU3i", "1II67a5AH-ztPsO6yDWm8zGpgBk6aveO1", "1JjRZVBBEbjRqKODlyCGj3ko0KZROiJG6", "1PxON31VZhfXrAB3C3FbpTuFvpybHa8su", "1I-2kIym8bhmop5teLZb1i4dnbD9hvm5O", "1q2kRuxd71jfFcXw4cS-nklnUlPdgxVyt", "14yhfcCqNH11tsgviMp7E07ERLxzgbSCT", "1v523JFWDAUfDvNF7IFmDAhZDtw8RcNIs", "14uPi6RN4GaqkcMB8JKNpCWNKyYMoTf14", "1_zbxjJMQgi6SsLlKfurbyX9hakf_2A8S", "1CNYlQZg-c7XR29v__DdmDAEB7m1roZ5v", "1QNm5fDoicnnGuqkjIohA74iPkFRf01Ef", "18OGM9Ny2OiWi8-tmajP3W66x5f5JFux0", "16tfuhhFKMTJulwXB3lNOfWnO5u-uIQCB", "1nPzoK4fPKBSk3-rWWJnmR2S1Z2UzsWQ4", "1MRe7eWpV8sdExJ1rQ1Ddlcd2QV29sI7h", "1KQUUwQfzdHTk0KuwsiA3kG8rIFpg9nER", "1blduKoqD6drCnXdL7sX-PhsfcvQXnaC5", "1eCqsodfOdbpWqFkS4SWMhBHpvDqAcXtk", "1A_srJDXoVaBqUAbHdAIdW3S1B-0L3HHn", "17PKWy3wp1wM7py6UGflz0G9bdAbTppKI", "1a1zQmzfLeCcJY6V-SuF6xa0NSxUYBu8Q", "1NpYRwgFH4LtbmhJ0LmdW4MvwRH2SLNN_", "1qQzZ-0PLE85Ppg8DdzeetWi8GS42nkjS", "1O58guSsUo1O269oKdsBSF5cCG3ECSywq", "1P7bCn3IctJdtosGajF_hH2lfgbZ_Cu7O", "1ztbZycCn2yIXi-Cy3eipIeY9UAH6930M", "1c6mvp3yEYbB0ktfuewaxXEjAiYUYEcyz", "1sTlAQx0KtlpEemAjih9xi4WbEx-lCV4Y", "1lO5BEASLbgXAf5BTBRGiq9iI19JbwcG0", "1SZX7sh8vBBGQzhIS_o1kqhWXiCG4OgWJ", "1GHjbt999rwaHgdoO99lrCoqGYiLz-Mcq", "1WDFlcqc8mDNVlQrR63F3gEqRtrvDiQLf", "1jdVBN1rybs5KxGT0P56SZ5Ldc20bhyRV", "1P1uIzbp3ndvoSv0pSMIcSxXzBsSdmVzL", "1pxtFBstaqrOW6escYo79guq1xGeDuJ3M", "1dyvW8XqlBO2_RJA3aS-PnZAGLSaQcVNE", "1hAeLRmyjnNt7r8YNxv2gkmaO0mvVN5Zn", "1Tuzc2rRiJXM9z3yi9oTtDcnEp3Zc-oH6", "1a0SAEyfA4fyoxEYKIsLN_mI70zulxMoq", "1RLH0kJpDQ915i_Y0xmp-xFFnphtYpFAS", "11np-CQDmne4uVdGkiwfJzuLLPPk0hpEO", "17nMbJJVsx704ms5YasKk7caO3_DbkYZw", "1PNlYTDHpg0bHcasi5ZzpwyfdOiAPSDhS", "1b5j02MvY3Pglyu8DnoYRrtRSIvvpStM9", "1VTgJGUuI5psjb7IQ6_PJBezCWY9o9Lmx", "1KAoicldS_C-VwGLRxgQNu2w_PLAI4YMK", "1f-h1xJO-zecj04UXKn1jbvNlJ53kxTTw", "17wBtIcj0qdEPJ9CYgANK9ctu14PqJAZD", "1m_RRGIhLNOgd6wzEp6U2fNnoGqyygb2U", "1IHTn8URFluSeed_HiAXp1IibA9AnP2ur", "1wbGJ7PwUPg-H57MPctJ64JJQ8jXFEvHY", "1kK5VbiR-18jJ5exGDam-0FZT2qoAO2nv", "1MtncXBt91SjtsafgiJlENI9bHp1qqRfn", "1FU527ebBqhmZlsZihZpVPfyK3CTY67BH", "18OtyNx2dUKpfhP0YmD57T3tYUIsxKfwk", "1ga9gUU2unZW9PVLRWmnvWA-wvWp5ACXl", "1EvCjA7JHxLD-WQMMItMKlkq0ZGl6J2zf", "1HK0KPegYwEv1-jRiP9JSWp7tgSPQ11tl", "13dkFFvmIZsY50Be_hCeONkD2ej5cX3Fo", "1Eb1vITV9cG-CINbxnOPHFIOsTMzwsWBa", "190Xq-Ir9N3E_sgQakoLzAC3PuxMC35z7", "14oPMDTljdXHr5-7evmcXICqBgBLBvuS-", "1bVoXmwEJeMukYrLE5mNp5Okox89JmS5R", "1tMJ-5FwziR1VOMvmMgqVfxZWdi18RVtT", "1IkvMmcUcO4OpwNjzKmqKZxw0RsI19Uee", "1f2j2fT5FjQDZzO2uroS2LUmcz1ALX656", "1-KF-fN69KfoHe5StI-nAbANewKbMHx2S", "1A_z1FjOcKn_0zqrYaHP_W-mFuAtnO4c1", "1DPQq9hs6lc1iHWmnhV3rvYfZN7dENQMD", "1xeJpJEC78LIRSOAk0AEezRPyjZ636gzy", "1XkrKIU_XjuE5szGOomGue8Rb7suP5i8M", "1kkZ01jvp__29c3_3mOvHkpIOJ1bAcAUW", "1gZEsxZCX2_2i57Cng0OSAS3Qpw19SujM", "1rOBQciM0ftE1KiiWMzOdgYh4SOCGa5kE", "1bMHtrD_HQK4CELEiWUDnrzoDYvnlcRyD", "1NRE3isGGXCFUGtJTdfNdZ_GLifJ3qYiq", "1cIVJbgGmR99NDrEvSQ0JaJll1A4hQgJg", "1sf_M0JZvPF6CLGar2avksT0XYd48rBfH", "1y15WEvBnKaK6XUnOr2rSev3lsR5MMqnL", "1nrH0P81RLSLY_9iYxzlgGeBwRIffUuNH", "1klBg-ygsd25knUcAu-uwVC_QkxhRETLk", "1g8oTFU13C9vq5xUXi28Q5DxMx1gaehtK", "11OGh3HSLnbPfX_PsmALHGCDbgXVs-faN", "1W_28dQwNYVhFSr1AktdYG2pC5hSq8OEf", "105NTTOo7PwCGu7Aww3zv1aEbN-4jHTw3", "1PHJAXnhOwd_g20nb2oDMFrCe4Sc95vHq", "1Q6T6DqT-fA2DD8prcmnWSU5UyhzjG5Kk", "1FOPgzNd3j_uVsON0vBk8rUnmOc7xKOXJ", "1J61-nzY0LG-ZbcACK6mvH0HZNzBWUcpE", "1kKlG2r5jeawTRLQ7NNMLNf5DGnUT3CaZ", "1ag2LSmJNz1kMI7e88pPy3QAipp1RVAoc", "1jJLaO7rAbj-8axTeZJrbfgzC_LsS3MwM", "1ujQyGgAoevhFcBjfi5vNpP_5fuMR862l", "1dZfFdal1PDDqOhJxgBoYxzxSYAjALWHt", "1RV0FVeTTwGYMIzQMY5PasKRNlrKVrfhC", "14C3LvvqNcEKdvM8pgBMQF6Ws1Y6664B7", "1vb7DuKtp6J_g2Ed3YCFAY6JJQi6IOG2D", "1CBT-gpQBRwoDHoZv4rejrtka_r0T8oVe", "13WUJuuUOQjAMwc1FLywCv-sVwmzwb1BA", "1U5r7MYjBud5TvSMFbq2H0B3jT2LhnBMI", "12vYjGCoGUIQEN-326XwRdN03de93jh-Z", "1_VgXAwMCjp2sQFlRZnMk3RdVpFFYUxj3", "1feWM8JIAJs6gCWpAqOGLuKEnnBK91YbC", "1bvrxdaFTkZffGg0dk4Ygrucku8m4o3hn", "1-knGNd2b1hTqW4pfmf6Eu1jQDZOsKe4k", "1NL3c5MHX-l_bBsKCoVwQKDWKjaX3mXrI", "1JOtWpRsoZFVH7rKIBCyu9y1Hyc0VCJw-", "1g-nLG6OD6esMJM177vPnt_smQAIZHwln", "1uWEsS1MfLMd0ldjiws3AwVY4qnX4RKDX", "162XZ05l4DyjJtFKjJ9D7lh7NFCOwvgQq", "14VG53vQ3JEqoZCkerFEdD4a8XfrsMltD", "1mJPnEMOnMSpzjoeIWDo2IcQ8ak9JNhvj", "1t8gGJgSP6gsXa7mpTXYziPBlb2wBUqwk", "1CuJVDWqXSWRPLLWN6Bxbf6d-gbI4w6iI", "16-c5sM-AZwiSmVnDIBt8utpzjenuTAn2", "1kHHpUTxdIdMTvwGy6QCEQKP4sY5SEC1A", "1YgaG4RmtguiOgm30CNMiNaYL1_Kyhqn4", "1dn7XT2ceC1ME2THHFeUCdVgq1BInEnha", "1L-T15P08exiLivO2L2bapL13eS_siGV6", "1PYqypLVAGKx-vZ7aVJrGJ3JjwIv8KCRp", "1JipmX5a38ft4Fp8hNcUbGL0H0iKCo_U5", "1mYNzo_qvnfA80VLLYxUX6uw6dZRu2vNv", "1djR6ms8KYiM8prgY6N8d1SCkZReT0kRh", "1-5HilEppzlrzrk2zzRHIaSQ_WVeDgTrl", "1AyozY1xXg_qtvMNbYpSyS8AwqYHV2dP_", "1Dgc--az9u7HVIOFQmdM8UoVFhHScrHS8", "1HU_k9FNYmagQBOC8hwoE3XHJpJWkP-PA", "1fJGY6D1r2M3RvRLl7yukd489bBwZ-R9w", "1GOhPbYLNA-ANpju1yoCbBHfjpAb7p9n6", "1NZWBJbTvICNCfCcL4odRkbpmIaMInEgp", "1nXnaRMTQRQRSgkwLvtHqmehXPQ96uS8C", "10oTUsHG7f5ybuoWpR8XS51SkjXbZCyYa", "1bsw_jDVQ8X0f9Yz5-rPWNdnOWiGeOrhW", "13dKRnJgXINpZGAxr-06KrDxAXh5RE3gG", "1qNBvHltULDPQYWuVciorD0Z09uPL0jzZ", "1tZAVAx8s4l4bn0P3lY37o8TSduTAqq4S", "1Wuz1u-VKouASn7Hpp26gOB2JAAGuNeKY", "15iXSTZNHMqIMz6-cZ-L4qMizXqCXoZ77", "13tWbuYNq7UZ2yK8ya6l3ZGsbtiNrTFk7", "13u-hyo5Ub1oM_YTXtXrtS6O5i51-IzYx", "100IMfKfvHmEW-MaQzOOAA4R6-otRW7eB", "1vjJ1ne2GpMe4RD6suG2TWXITOCM0w3M7", "1Ck507Svx6kLldrejMCAVa6I_0fCzSFr0", "1FKoSTzrO0sdzAhjuj4-rNhWpZtOd7ddH", "1ul-TLu6HKkyfJn0GTSqGRICnIEXw_2Oq", "1e7VpoI4zuz10hnPg9oav6ut8OmOMN0sw", "1fFQAb-u_a6U7IV4gPIQCOyd8lU7xvwYi", "1U972warVl9aYe02W2KM-PzNJWRocbSgm", "1nqUwFNAcSWlABRbn_lTsE3htPXNtJLhe", "1SOTBkE7bgjKvNRux_K5N-bDkKytcbMKy", "1k8XUtYQ4tm20pSb49D8o51TUJxv5hGLF", "1qHIpaNVrlG10WmLTF4h1hIrVtqHoEd_5", "1ltqO2EGvoyxbiK3qDRi69jE8DR41mBvu", "1XwSdMRWVxBhOPv-3of1gBMzOlHlddCVp", "1_kEQtVHEW9AQBeBVkMWdFkdBfD1gWBVP", "1dT_EpmJAdV3Nc2MsaJ3wG_DXgsieCUrf", "1y5V4X9tFgaaffpI0PuU0KV1Jthk9WGad", "1vz8CipyTbtQ48XhHO1spl_4nH2kQ-5Do", "1OaiiOUS90gDAn47044ZLGjwdr2lPlpzr", "1vcbNTuR-TvLNEOtmD39Yc6znn_EkvLU8", "1rpyeEpr-JYRGyufHG19C9O-IzDivksCl", "1Wg4LNUjJrWpPFlrhKnCUd_3I9ALiTryO", "1ww61r96QR4R3XyYmFJDUSt8R_qY-pZXZ", "1OPh2nQxQ8k12-AB6CQup2J1oUkZaVxF9", "1hoQtVib_nR_qWjWn37YkhPSST6wUR1fK", "1OlEr0jGpy7oZCT9ETh2mGyU1jkJZkYAY", "1IxM7F5VDRiRUT1jbsnR3AltlVeGwbdh1", "1__HyOlGJD1_Pn2q76OEZqV43GOpd0tWJ", "1xhXFy1UTrYxyTXMMlbVCY6Fwq1BVqqZx", "19P71wItwLrXr6Zs66zOXwXFFgoQmWyz4", "1GYG541wgeoQ90oypvuIZv0_0fHtZ3f1h", "12209oyKMsQFoK_y7Z9uvOIjWCIR-q-WM", "1PzFT3a_VfuPOz0qi4aqFxe0Ab2Sl1I8y", "1MV5rrzvExSgVI1A_r_WX1Kh0Fg_zPQWY", "1iUqOnVXvfZfruEoy8QNkdkpUIxlGlduw", "1bM-KJkFDa3aoHzJk6ezyME1icF68iI7S", "1jDPMAOWGNPP-I7z7s3i1O1a6xc-pO3mC", "1U0d6Qo1EPHKA8GpUuJcZw8kLBA7nBiCP", "1jxM4qUjIfpys24Ax4enQdGjj1Vv2eaq7", "1wRh5nPYux2oIGiddKT4iewBx4qlIG7uX", "16gF1T9VxgL0zU5Q-8SpbXIiur9e6uarX", "1elETewk-9pOsJr1r8Vl9ayI6F3lTt12b", "1pgIkZ1Uh_I_tty7RCuC-DoI3Mc_WJqfb", "1GDBNjLOb8ErIl3EfaX8gx8TVjHGrtB6N", "11blDBVrxQMePfGGajFiaqepIdTjooiIs", "19FBoSVHVQXKyZVtTv4vjGQMtoumox3g_", "1wIRS2nBSul5g3nqfSGuKK7JbFKAEIzwv", "1fJ_imfd_3sx4Qt7X93qskBYhDSO4SLrV", "1t7O8BqyJfHVd5vpQ2gmDvnxOR5HgJdhs", "1dOqG-XtGisDEglcNpLGULjMlsjX8u-N7", "1NTKm0-6nVtttQT-i92xjZg29FVX8tzNh", "1gzFN2I_-C7BH4HZgAZoj5oEDnFlmg_h2", "1PB2Q3BQFXwO2Q7nlZQUXWyI2e-2goGZZ", "1l8kx0_dHV05K--zl368V51ySA_0bNlBN", "16MEBq2--BlyMaOFfXHzhEuuXj9v_t5-x", "1xej90vKCPf8lOz7TAunXcXtzshsL2hzL", "1fcU4dkEZTjtXOJh2qteJLAfX4tK4wA3h", "1N6xJf_VK7QH6awTCS4Wwn6gKh68WKCvV", "1a3rAv3Bw-42_nbOVfnvXkMFvnbzRbOYh", "1aGmq1somY1PR_rRl5ulm2I8CcQ162Z9K", "1tiEl5oWcdaTpqsZKlHCdYB8mlCEVDC11", "1EJ82Q1bjIJxVagBHpX2MIFcgaGcJYdmn", "1ipf-5IDuJCxM62y4yEoT-EHjKgmSSqiX", "1G1dypD8Ww0KEHBaO5EbzlgUk5ycUn5IS", "1m9s0VfdigtVYZlFpLRNr1weduQHUUKBB", "1YbY6mVWBuAaV8pfIg2acoB0bSZkaTewt", "1y72UBk8OSR4zMLC4nto4zhUTiuFYke3L", "18jNr_AMSLIF8Jn8b4N4gNHsVKEep4oaW", "1eJg8MvW73E4byIJpXhMUdriRNeZf4i9O", "15Nc1CLdV5UdwqQjKMnlS04ITAVNAjA3s", "1i54nNO-lYZyQRrnoaGSAIAjr81HsHdv4", "1P2VpkeCrXsFfdGbtX3_M1h4ddNeSNiVi", "1xMv9Z69nLwCfCUSYy1Jx85J4J8qcJBN1", "1OKxwl18-B3c_jewjaNdurEyv2oEOGZKs", "1ppX2RDaJi65LczS3rD0EfLQXdF4V_4sp", "1MqMUPb7aFl4DNGc9DsGhN0y6q5whzQXb", "16FCs6HnckWtES-sXGYAK0KSeIZPC-x3D", "19TMe-NSBgHWk5eWADlmgPxMpUttYJ2Ad", "1YTumzkYGm5XFPS7zkn_QcsqrFcgADK7k", "1EZ5nGQI4un67BgLzTNNXKISo38tZlhc7", "1kKK89Ym6Hs7437HL_piqjo1rCybDv6ri", "1UXzLTbIHJu9rfPF2FZZ6cPtnQEC3uFv6", "11AwG-KqB7NT-o5qGvJfUD7ZdZIECnrby", "1-bxUphe2SRYqfZjj6vfIsQ0zcc7Xu9ak", "1TrEh_fNFlYG72KiBq0LkogQUvtWhVRhi", "1D9cx5FHfoVnFykJit1GJztDZlSYCGXpl", "1uwVy7W0KFHeoqmNUQ7T5nXlOm69h1hLR", "1O9rbSn78c9EnFIwnskrg771ZlCYr3a67", "1vQXpgP9tj4ZICk6ISVre32dqfaX0GXR2", "1krBu7tiUMT2OaDCgouyJ35xVuNFrJWyl", "1QbFl7Nn5kbb2mYHBFjtDvgkGilZKs3ul", "150yrmY_Kq6FrzUMhzBmEFBDj69iPS_Xr", "1gc87TeBdipBeVuSZ5YC1EO5dKbI0zitY", "1ugkUwe6nIiMsXiXlnLmCvWN5td-iZx1-", "149RWZCEgAuUHhmJoV1lT7TYQrXgqUGrU", "1w-J_t_4I4GRdLu9LVz2Nk1ENB5dY9938", "1YHCRhaO_DNuWat2Dd4_-_LQY5P00sVnD", "1nfNh72QQmcFjMzEGFgp-eVLthLPI4Nfq", "1ZODAZCmU151A2y-BF-shODdmnE2NkTa_", "1UtLCTDL23Ju1Cxv7qLQ4aFa7Jh78WI3v", "128VfkwqG_-S_Wgx9RyVkPXR6cw1QmoG7", "1gJIpLI-dHR_WI9VdTx1MAFpUeCM2emTr", "12XOCEX2x1KvBgjqm-__4t7v419bB2t96", "19vjOo6TG8MJCJVZjLLEIDG-pvAATzKV4", "1v50X-uEp_UtGbbOqKN4vp2i5RFfL_Aib", "1h3cA4DV8awIPItF9FdGr32fAE7NRrmto", "1KgD3xLq55AMaepgn2v4v_MNZmtSOEpWe", "1ah3jhP_nCyGtalRgjdHUWAwEidVg-wm6", "1pyYkO7a_l-18lB3T2uqVFNo4yLFO4TjX", "1Les9I91QuLWucflxMVecY9B3p-cD_eBX", "160xklIWTxxcG4qvRKZKNlIDgdlffU17l", "1wJNP6h95FkUmXlUC4TZ1vyn3UbBwDcZj", "1cO9IGDXIbam_wmj9S6DaP29XoqU1ol_w", "15M1OdoNq7VrxqTsLcKCbrqN1Zml91ixD", "1phIhDPrA6g4gd9-gx7mPvOFm1CKmPw83", "1uiIlaYdvlDey_BP5epGv0aBRcQz77kYV", "1s9CSz9keNhoD9LZ1sGI3o-8uNZbwoxef", "1-Kf8vszto-jIjLNKOZEApWc_yAAqThUg", "1wJg5HsK4V9mcArJnWPnMAlrEbds7JgDm", "1JmGS3IRYS1B31bFMeT60nJfyAWgQVbOd", "10QiyWf3Cs2-nwVIJZRTBGuYrLPFmTEPE", "1XeXb51HFQWLN340L_AjeqqXPfd0sr2IA", "1PXM6PpiBKk5HYzsEyE8C2QZAd3tpw326", "1SosuFGI1oKNW02TQkbPYa7rswYEIjLfe", "1iWitBRh-ZEPRVfsUfqjX89F3jWhhUU4q", "14VnnBXtOkLwoKxv2zfu1h8A1y8RfB5Fp", "1pdC-L_zWBR9r4VQOpR7wI0nmdeCtTQ8u", "1I8fg2xgbRsjM1AnWnAvC3Ux4fqgMl2ww", "1UhMXaNtPtidOA_QEVBnO8-y3r9t5TdGw", "1Ah2t2IPj5N4IfVoUbnC64GxjBIImZN_G"];
+const TOTAL=IDS.length;
+const DRIVE='https://drive.google.com/drive/folders/1GszfPoFdYjZjwJlegrpatPQypb4jO2Rn';
+const th=(id,w)=>`https://drive.google.com/thumbnail?id=${id}&sz=w${w}`;
+const dl=id=>`https://drive.google.com/uc?export=download&id=${id}`;
+const cores=['#f2690d','#1f8fe8','#ff4f8b','#ffb800','#7a4fe0','#14b8a6'];
+const promos={
+ promoTop:['p1','Thiago Botelho Fotografia','Fui eu que registrei esses momentos! Ensaios de família, aniversários e eventos: fale comigo.'],
+ promoMid:['p2','Que tal um ensaio só da sua família?','Fotos leves e divertidas, do jeitinho de vocês. Chame no WhatsApp e peça um orçamento.'],
+ promoEnd:['p3','Obrigado por fazer parte!','Siga @thiagobotelhofotografia no Instagram e acompanhe os próximos ensaios.']
+};
+const T=document.getElementById('promoT');
+function promo(id){const [c,t,p]=promos[id];const n=T.content.cloneNode(true);n.querySelector('.pbox').classList.add(c);n.querySelector('.pt').textContent=t;n.querySelector('.pp').textContent=p;return n}
+document.getElementById('promoTop').append(promo('promoTop'));
+document.getElementById('promoEnd').append(promo('promoEnd'));
+
+
+
+const fotos=IDS.map((id,i)=>({id,i:i+1,c:cores[i%cores.length]}));
+const card=k=>{const f=fotos[k];return `<div class="ph"><button class="pic" data-k="${k}" style="background:${f.c}" aria-label="Abrir foto ${f.i}"><img loading="lazy" src="${th(f.id,600)}" alt="Foto ${f.i}"></button><div class="bar"><small>Foto ${f.i}</small><a class="btn dl" href="${dl(f.id)}" target="_blank" rel="noopener">Baixar</a></div></div>`};
+const half=Math.ceil(TOTAL/2);
+const gal=document.getElementById('gal');
+gal.innerHTML=`<section class="turma" id="fotos"><p class="note">Toque em uma foto para ampliar. O botão Baixar salva a foto original em alta qualidade.</p><div class="thead"><h2>Todas as fotos</h2><span>${TOTAL} fotos</span><a class="btn all dlall" href="${DRIVE}" target="_blank" rel="noopener">Baixar todas as fotos</a></div><div class="grid">${fotos.slice(0,half).map((_,k)=>card(k)).join('')}</div></section>`;
+gal.append(promo('promoMid'));
+const s2=document.createElement('section');s2.className='turma';
+s2.innerHTML=`<div class="grid">${fotos.slice(half).map((_,k)=>card(k+half)).join('')}</div><p style="text-align:center;margin-top:22px"><a class="btn all dlall" href="${DRIVE}" target="_blank" rel="noopener">Baixar todas as fotos</a></p><p class="dlnote">No Drive, clique em "Fazer download" para baixar todas em um arquivo .zip.</p>`;
+gal.append(s2);
+
+const lb=document.getElementById('lb'),pic=document.getElementById('lbPic');let cur=0;
+function show(k){cur=(k+fotos.length)%fotos.length;const f=fotos[cur];pic.style.background=f.c;pic.innerHTML=`<img src="${th(f.id,1600)}" alt="Foto ${f.i}">`;document.getElementById('lbDl').href=dl(f.id);lb.classList.add('on')}
+gal.addEventListener('click',e=>{const b=e.target.closest('.pic');if(b)show(+b.dataset.k)});
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+document.getElementById('close').onclick=()=>lb.classList.remove('on');
+lb.addEventListener('click',e=>{if(e.target===lb)lb.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+
+const gate=document.getElementById('gate');
+function unlock(){gate.remove();document.body.classList.remove('locked')}
+document.body.classList.add('locked');
+try{if(sessionStorage.getItem('atosOk')==='1')unlock()}catch(e){}
+document.getElementById('gf').addEventListener('submit',e=>{e.preventDefault();
+ if(document.getElementById('pw').value.trim()===PASS){try{sessionStorage.setItem('atosOk','1')}catch(e){}unlock()}
+ else document.getElementById('err').textContent='Senha incorreta, tente de novo.'});
+}
+</script>
+</body>
+</html>
