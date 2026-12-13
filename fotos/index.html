@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<title>Thiago Botelho Fotografia — compre suas fotos</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header><div class="wrap">
+<a class="logo" href="index.html">Thiago Botelho <b>Fotografia</b></a><div class="sp"></div>
+<span class="quem" id="quem" hidden></span>
+<a class="btn borda" href="minhas-fotos.html">Minhas fotos</a>
+<button class="borda" id="login">Entrar com Google</button>
+<button class="escuro" id="btnCarrinho">Carrinho<span class="cnt" id="cnt">0</span></button>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<h1>Encontre suas fotos e leve sem marca d'água</h1>
+<p>Tire uma selfie e o site mostra só as fotos em que você aparece. Pague por Pix ou cartão e receba as fotos na hora, para baixar e no seu e-mail.</p>
+<div class="acoes"><button id="btnRosto">Encontrar minhas fotos pela selfie</button></div>
+</div></section>
+
+<main class="wrap">
+<div class="barra">
+<div class="filtro"><label for="evento">Evento</label><select id="evento"><option value="">Todos</option></select></div>
+<div class="filtro" id="filtroRosto" hidden><span id="txtRosto"></span><button class="borda" id="verTodas">Ver todas</button></div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="vazio" id="vazio" hidden>Nenhuma foto por aqui ainda.</div>
+</main>
+
+<footer><div class="wrap"><span>© Thiago Botelho Fotografia</span><a href="privacidade.html">Privacidade e uso da selfie</a></div></footer>
+
+<div class="modal" id="mCarrinho"><div class="box">
+<h2>Seu carrinho</h2>
+<div id="itens"></div>
+<p class="nota">Você entra com sua conta Google: é por ela que o site lembra das suas compras, e é para o e-mail dela que mandamos as fotos.</p>
+<button class="verde" id="pagar">Pagar com Mercado Pago</button>
+<div class="erro" id="erroPag"></div>
+<button class="borda" data-fechar>Continuar escolhendo</button>
+</div></div>
+
+<div class="modal" id="mRosto"><div class="box">
+<h2>Encontrar minhas fotos</h2>
+<p>Tire ou escolha uma selfie com o rosto bem visível, de frente e sem óculos escuros.</p>
+<label class="chk"><input type="checkbox" id="consente"> <span>Autorizo a análise do meu rosto para encontrar minhas fotos. A selfie é processada só neste aparelho e não é enviada nem guardada. <a href="privacidade.html">Saiba mais</a>.</span></label>
+<input type="file" id="selfie" accept="image/*" capture="user" disabled>
+<div class="nota" id="statusRosto"></div>
+<button class="borda" data-fechar>Fechar</button>
+</div></div>
+
+<div class="modal" id="mGrande"><div class="box grande"><img id="imgGrande" alt=""><button data-fechar>Fechar</button></div></div>
+
+<script type="module" src="js/loja.js"></script>
+</body></html>

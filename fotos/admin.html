@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<title>Painel — Thiago Botelho Fotografia</title>
+<meta name="robots" content="noindex">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head><body style="user-select:text">
+<header><div class="wrap">
+<a class="logo" href="index.html">Thiago Botelho <b>Fotografia</b> · painel</a><div class="sp"></div>
+<span class="quem" id="quem" hidden></span>
+<button class="borda" id="login">Entrar com Google</button>
+</div></header>
+<main class="wrap" style="padding-block:28px;display:grid;gap:24px">
+<p class="erro" id="negado" hidden>Esta conta não é a do administrador. Entre com o e-mail configurado em js/config.js.</p>
+<section id="painel" hidden style="display:grid;gap:14px;max-width:720px">
+<h1 style="font-size:34px">Subir fotos</h1>
+<p class="nota" style="font-size:15px">Para cada foto, o painel cria a amostra com marca d'água, lê os rostos para a busca por selfie e guarda o original em local privado. O original só é liberado depois do pagamento.</p>
+<div style="display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">
+<label>Evento<br><input id="evento" placeholder="Ex.: Corrida da Praia 2026" style="width:100%"></label>
+<label>Preço por foto (R$)<br><input id="preco" type="number" step="0.01" min="1" style="width:100%"></label>
+</div>
+<input type="file" id="arquivos" accept="image/jpeg,image/png,image/webp" multiple>
+<div><button class="verm" id="subir" disabled>Subir fotos</button></div>
+<div class="prog" id="prog"></div>
+</section>
+<section id="lista" hidden style="display:grid;gap:10px">
+<h2 style="font-size:26px">Fotos publicadas</h2>
+<div class="grid" id="grid" style="padding-top:6px"></div>
+</section>
+</main>
+<script type="module" src="js/admin.js"></script>
+</body></html>

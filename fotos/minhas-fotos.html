@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<title>Minhas fotos — Thiago Botelho Fotografia</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head><body>
+<header><div class="wrap">
+<a class="logo" href="index.html">Thiago Botelho <b>Fotografia</b></a><div class="sp"></div>
+<span class="quem" id="quem" hidden></span>
+<a class="btn borda" href="index.html">Galeria</a>
+<button class="borda" id="login">Entrar com Google</button>
+</div></header>
+<main class="wrap">
+<section style="padding:30px 0 0;display:grid;gap:12px">
+<h1 id="titulo" style="font-size:clamp(30px,4.5vw,46px)">Minhas fotos</h1>
+<p class="nota" id="sub" style="font-size:16px;max-width:62ch">Entre com a mesma conta Google que usou na compra para ver e baixar suas fotos.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="verde" id="zip" hidden>Baixar todas</button></div>
+<div class="caixa" id="email" hidden></div>
+<div class="nota" id="status"></div>
+</section>
+<div class="grid" id="grid"></div>
+</main>
+<script type="module" src="js/minhas.js"></script>
+</body></html>
