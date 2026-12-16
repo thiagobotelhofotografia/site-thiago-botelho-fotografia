@@ -426,11 +426,25 @@ function vAjustes() {
     <div><label for="ai">Seu Instagram</label><input id="ai" placeholder="@seuinstagram" value="${esc(cfg.insta)}"></div>
     <div><label for="as">Seu site</label><input id="as" value="${esc(cfg.site)}"></div>
     <button class="b" id="sv">Salvar</button></div>
+  <div class="card st" style="margin-top:14px"><p style="margin:0"><strong>Relatórios e backup</strong></p>
+    <p class="mu sm" style="margin:0">Automático: backup toda segunda às 6h e relatório do mês todo dia 1º às 7h, no seu e-mail. O backup também vai para a pasta FotoPix do Google Drive.</p>
+    <button class="b s" id="rmA">Receber relatório deste mês agora</button>
+    <button class="b s" id="rmP">Receber relatório do mês passado</button>
+    <button class="b s" id="bkp">Fazer backup agora</button></div>
   <div class="card st" style="margin-top:14px"><p style="margin:0">Conectado como <strong>${esc(auth.currentUser && auth.currentUser.email)}</strong></p>
     <p class="mu sm" style="margin:0">Dica: no celular, use "Adicionar à tela de início" do navegador para abrir o FotoPix como um app.</p>
     <a class="b s" href="index.html">Ver a loja do site</a><button class="b s rm" id="out">Sair</button></div>`;
   $("#sv").onclick = () => { cfg.insta = $("#ai").value; cfg.site = $("#as").value.trim(); salvarCfg(); toast("Salvo"); };
   $("#out").onclick = () => sair();
+  const rodar = (id, nome, dados, ok) => $(id).onclick = async e => {
+    const bt = e.target, txt = bt.textContent; bt.disabled = true; bt.textContent = "Enviando…";
+    try { const r = (await fn(nome)(dados)).data; toast(ok(r)); }
+    catch (er) { toast(er.message || "Não deu certo"); }
+    bt.disabled = false; bt.textContent = txt;
+  };
+  rodar("#rmA", "relatorioAgora", { mes: "atual" }, r => `Relatório de ${r.mes} enviado para o seu e-mail ✓`);
+  rodar("#rmP", "relatorioAgora", { mes: "anterior" }, r => `Relatório de ${r.mes} enviado para o seu e-mail ✓`);
+  rodar("#bkp", "backupAgora", {}, r => `Backup enviado para o seu e-mail ✓ (${r.pedidos} pedidos)`);
 }
 
 // ================== CLIENTE (link da galeria) ==================
