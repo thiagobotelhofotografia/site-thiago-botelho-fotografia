@@ -25,11 +25,13 @@ async function carregar(u) {
 function esperarPagamento(u) {
   $("titulo").textContent = "Confirmando seu pagamento…";
   $("sub").textContent = "Assim que o Mercado Pago confirmar, suas fotos aparecem aqui sozinhas. No Pix isso leva poucos segundos.";
-  parar = onSnapshot(doc(db, "orders", pedido), s => {
+  const tim = setInterval(() => fn("conferirPedido")({ pedido }).catch(() => {}), 8000);
+  const pararSnap = onSnapshot(doc(db, "orders", pedido), s => {
     const st = s.data()?.status;
     if (st === "paid") { parar(); carregar(u); history.replaceState(null, "", "minhas-fotos.html"); }
     else if (st === "rejected") { parar(); $("titulo").textContent = "Pagamento não aprovado"; $("sub").textContent = "Nada foi cobrado. Volte à galeria e tente de novo."; }
   }, () => carregar(u));
+  parar = () => { pararSnap(); clearInterval(tim); };
 }
 
 // Baixa todas as fotos separadas, uma de cada vez (sem .zip).

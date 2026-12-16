@@ -279,9 +279,13 @@ function vCobrar() {
 // --- Cobrança: QR, link, WhatsApp, acompanhar pagamento ---
 function vCobranca() {
   app.innerHTML = `<div class="spin"></div>`;
-  S.parar = onSnapshot(doc(db, "orders", S.pedido), s => {
+  let ultimo = null, tim = null;
+  // Segunda garantia: enquanto aguarda, pergunta ao servidor (que confere no Mercado Pago) a cada 10 s.
+  const conferir = async () => { if (ultimo && ultimo.status !== "paid" && ultimo.chave) { try { await fn("entregaFotos")({ pedido: ultimo.id, chave: ultimo.chave }); } catch (e) {} } };
+  tim = setInterval(conferir, 10000);
+  const pararSnap = onSnapshot(doc(db, "orders", S.pedido), s => {
     if (!s.exists()) { app.innerHTML = `<p class="err">Cobrança não encontrada.</p>`; return; }
-    const o = { id: s.id, ...s.data() };
+    const o = { id: s.id, ...s.data() }; ultimo = o;
     if (!o.pagar) { app.innerHTML = `<div class="spin"></div>`; return; }
     const pago = o.status === "paid";
     app.innerHTML = `<button class="b g" id="bk">← ${o.galeria && S.gals.some(g => g.id === o.galeria) ? "Voltar à galeria" : "Álbuns"}</button>
@@ -299,11 +303,15 @@ function vCobranca() {
       <div class="spin"></div>
       <div class="lk">${esc(o.pagar)}</div>
       <div class="row" style="margin-top:10px"><a class="b" target="_blank" rel="noopener" href="${esc(waLink(o.telefone, textoCobranca(o)))}">Mandar no WhatsApp</a><button class="b s" id="cp">Copiar link</button></div>
+      <button class="b s" id="conf" style="margin-top:10px">Conferir pagamento agora</button>
       ${o.email ? `<a class="b s" style="margin-top:10px" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Suas fotos")}&body=${encodeURIComponent(textoCobranca(o))}">Mandar por e-mail</a>` : ""}`}`;
     qr($("#qr"), pago ? o.entrega : o.pagar);
     $("#cp").onclick = e => copiar(e.target, pago ? textoFotos(o) : textoCobranca(o));
     $("#bk").onclick = () => { if (o.galeria && S.gals.some(g => g.id === o.galeria)) { S.gid = o.galeria; ir("galeria"); } else ir("alb"); };
+    const cf = $("#conf"); if (cf) cf.onclick = async () => { cf.disabled = true; cf.textContent = "Conferindo no Mercado Pago…"; await conferir(); setTimeout(() => { if (cf.isConnected) { cf.disabled = false; cf.textContent = "Conferir pagamento agora"; toast("Ainda não aparece como pago"); } }, 2500); };
   }, e => { app.innerHTML = `<p class="err">Erro: ${esc(e.code || e.message)}</p>`; });
+  setTimeout(conferir, 1500);
+  S.parar = () => { pararSnap(); clearInterval(tim); };
 }
 
 // --- Banco de álbuns (cobranças) ---
