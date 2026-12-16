@@ -37,6 +37,20 @@ main{max-width:980px;margin:0 auto;padding:22px 18px 60px}
 .assina a{color:var(--acc);font-weight:600;text-decoration:none}
 
 
+
+/* Banner do site (aparece depois das fotos) */
+.banner{position:relative;overflow:hidden;margin-top:44px;border-radius:28px;background:#1c1b18;color:#fff;padding:34px 26px 30px;display:grid;gap:14px;isolation:isolate}
+.banner::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 100% 0%,rgba(169,116,43,.55),transparent 60%),radial-gradient(90% 80% at 0% 100%,rgba(169,116,43,.25),transparent 65%)}
+.banner .ey{font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#d9b27a}
+.banner h2{font-size:clamp(32px,6.5vw,46px);line-height:1.05;color:#fff}.banner h2 em{color:#e2bd84}
+.banner p{color:#d6d0c5;font-size:16px;max-width:52ch}
+.banner .tags{display:flex;flex-wrap:wrap;gap:8px}
+.banner .tags span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#efe9df}
+.banner a.go{justify-self:start;display:inline-flex;align-items:center;gap:10px;margin-top:6px;background:#fff;color:#1c1b18;text-decoration:none;font-weight:700;font-size:15px;border-radius:999px;padding:13px 22px;min-height:48px}
+.banner a.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.banner .url{font-size:13px;color:#a8a196;letter-spacing:.02em}
+.banner .cam{position:absolute;right:-24px;top:-26px;width:150px;opacity:.08;z-index:-1}
+
 /* Pagamento na própria página */
 .pagar{margin-top:20px;max-width:460px;background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 14px 34px -24px rgba(28,27,24,.3)}
 .abas{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:999px}
@@ -102,6 +116,15 @@ main{max-width:980px;margin:0 auto;padding:22px 18px 60px}
   <p class="status" id="status" role="status"></p>
   <div class="grid" id="grid"></div>
   <div class="assina" id="assina" hidden><b>Obrigado pela confiança!</b>Thiago Botelho · <a href="https://www.instagram.com/thiagobotelhofotografia/" target="_blank" rel="noopener">@thiagobotelhofotografia</a></div>
+  <aside class="banner" id="banner" hidden aria-label="Conheça o site do fotógrafo">
+    <svg class="cam" viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><rect x="6" y="18" width="52" height="36" rx="6"/><path d="M22 18l4-7h12l4 7"/><circle cx="32" cy="36" r="11"/><circle cx="32" cy="36" r="5"/></svg>
+    <span class="ey">Conheça meu trabalho</span>
+    <h2>Histórias que merecem <em>ficar para sempre</em></h2>
+    <p>Gostou das suas fotos? No meu site você encontra portfólio, ensaios e eventos. Vamos criar algo especial juntos?</p>
+    <div class="tags"><span>Ensaios</span><span>Eventos</span><span>Retratos</span><span>Empresas</span></div>
+    <a class="go" href="https://www.thiagobotelhofotografia.com.br" target="_blank" rel="noopener">Visitar o site <span aria-hidden="true">→</span></a>
+    <span class="url">www.thiagobotelhofotografia.com.br</span>
+  </aside>
 </main>
 
 <div id="espera" hidden role="dialog" aria-modal="true" aria-labelledby="e-tit">
