@@ -39,7 +39,7 @@ function mostrar(fotos, nome) {
   $("eyebrow").textContent = "Pagamento aprovado";
   $("titulo").innerHTML = primeiro ? `Oba, ${esc(primeiro)}! Suas fotos <em>chegaram</em>` : `Suas fotos <em>chegaram</em>`;
   $("sub").textContent = "Estão em alta resolução e sem marca d'água. Toque em \"Baixar\" em cada foto, ou em \"Baixar todas\". Guarde este link: ele funciona sempre que você quiser baixar de novo.";
-  $("mail").hidden = false; $("assina").hidden = false;
+  $("mail").hidden = false; $("assina").hidden = false; $("banner").hidden = false;
   $("todas").hidden = fotos.length < 2; $("pagar").hidden = true; $("status").textContent = "";
   $("grid").innerHTML = fotos.map(f => `<div class="ph"><img src="${esc(f.url)}" alt="${esc(f.title)}" loading="lazy">
     <div class="info"><span>${esc(f.title)}</span><a class="b ok" href="${esc(f.download)}">Baixar</a></div></div>`).join("");
