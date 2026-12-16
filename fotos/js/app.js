@@ -69,7 +69,7 @@ const textoFotos = o => `Olá, ${o.nome}! Suas fotos estão aqui 📸\n${o.entre
 const textoGaleria = g => { const ts = tiersOf(g); return `Suas fotos estão prontas 📸 Escolha as que quiser (${brl(Math.round(g.price * 100))} cada${ts.length ? `; a partir de ${ts[0].min} fotos tem ${ts[0].pct}% de desconto` : ""}) e pague com Pix ou cartão:\n${galLink(g.id)}${assinatura()}`; };
 
 // ---------- Dados ----------
-const S = { view: "gal", gid: null, gals: [], fotos: [], sel: new Set(), del: false, pedido: null, filtro: "all", busca: "", parar: null, vendidas: new Set() };
+const S = { view: "gal", gid: null, gals: [], fotos: [], sel: new Set(), del: false, pedido: null, filtro: "all", busca: "", periodo: "30", parar: null, vendidas: new Set() };
 async function carregarGalerias() {
   const s = await getDocs(collection(db, "galerias"));
   S.gals = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 9e9) - (a.createdAt?.seconds || 9e9));
@@ -141,7 +141,7 @@ function confirmarDigitando(titulo, texto, fazer) {
 // ================== FOTÓGRAFO ==================
 function ir(v) { S.view = v; if (S.parar) { S.parar(); S.parar = null; } nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.n === v || (v === "galeria" && b.dataset.n === "gal") || (v === "cobranca" && b.dataset.n === "alb"))); paybar.hidden = true; render(); scrollTo(0, 0); }
 nav.onclick = e => { const b = e.target.closest("[data-n]"); if (b) { S.gid = null; ir(b.dataset.n); } };
-function render() { ({ gal: vGalerias, galeria: vGaleria, cobrar: vCobrar, cobranca: vCobranca, alb: vAlbuns, cfg: vAjustes })[S.view](); }
+function render() { ({ gal: vGalerias, galeria: vGaleria, cobrar: vCobrar, cobranca: vCobranca, alb: vAlbuns, ven: vVendas, cfg: vAjustes })[S.view](); }
 
 // --- Lista de galerias ---
 async function vGalerias() {
@@ -360,6 +360,60 @@ async function vAlbuns() {
       app.querySelectorAll("[data-f]").forEach(b => b.onclick = () => { S.filtro = b.dataset.f; desenhar(); });
     }
     app.querySelectorAll("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === S.filtro));
+    app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { S.pedido = b.dataset.o; ir("cobranca"); });
+  };
+  desenhar();
+}
+
+// --- Vendas (relatório interno, só o fotógrafo) ---
+const PERIODOS = [["hoje", "Hoje"], ["3", "3 dias"], ["7", "7 dias"], ["15", "15 dias"], ["30", "30 dias"], ["180", "6 meses"], ["365", "1 ano"], ["tudo", "Tudo"]];
+const FORMA = { bank_transfer: "Pix", pix: "Pix", credit_card: "Cartão de crédito", debit_card: "Cartão de débito", account_money: "Saldo Mercado Pago", ticket: "Boleto", prepaid_card: "Cartão pré-pago" };
+const formaPag = o => o.manual ? (o.method || "Por fora") : (FORMA[o.method] || o.method || "Mercado Pago");
+const dataVenda = o => { const t = o.paidAt || o.createdAt; return t && t.toDate ? t.toDate() : new Date(0); };
+function inicioPeriodo(p) {
+  if (p === "tudo") return new Date(0);
+  const d = new Date();
+  if (p === "hoje") { d.setHours(0, 0, 0, 0); return d; }
+  d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (Number(p) - 1)); return d;   // inclui o dia de hoje
+}
+async function vVendas() {
+  app.innerHTML = `<div class="spin"></div>`;
+  const [ps, fs] = await Promise.all([
+    getDocs(query(collection(db, "orders"), where("status", "==", "paid"))),
+    getDocs(collection(db, "photos"))
+  ]);
+  const fotos = new Map(fs.docs.map(d => [d.id, d.data()]));
+  const vendas = ps.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => dataVenda(b) - dataVenda(a));
+  const desenhar = () => {
+    const ini = inicioPeriodo(S.periodo);
+    const lista = vendas.filter(o => dataVenda(o) >= ini);
+    const total = lista.reduce((s, o) => s + Math.round(Number(o.total || 0) * 100), 0);
+    const nFotos = lista.reduce((s, o) => s + (o.photoIds || []).length, 0);
+    let diaAnt = "";
+    const itens = lista.map(o => {
+      const dt = dataVenda(o);
+      const dia = dt.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+      const cab = dia !== diaAnt ? `<p class="dia">${esc(dia)}</p>` : ""; diaAnt = dia;
+      const minis = (o.photoIds || []).map(id => { const f = fotos.get(id); return f && f.previewUrl ? `<img src="${esc(f.previewUrl)}" alt="${esc(f.title || "")}" loading="lazy" draggable="false">` : `<i title="Foto apagada"></i>`; }).join("");
+      return `${cab}<div class="venda">
+        <div class="top"><div><strong>${esc(o.nome || "Cliente")}</strong><br><span class="mu sm">${dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} · ${esc(formaPag(o))}${o.galeriaTitulo ? " · " + esc(o.galeriaTitulo) : ""}</span></div>
+        <div class="val">${brl(Math.round(Number(o.total || 0) * 100))}</div></div>
+        <div class="mu sm" style="margin-top:6px">${(o.photoIds || []).length} foto(s)${o.email ? " · " + esc(o.email) : ""}${o.telefone ? " · " + esc(fmtFone(o.telefone)) : ""}</div>
+        <div class="mini">${minis}</div>
+        <div class="acts">${o.telefone ? `<a target="_blank" rel="noopener" href="${esc(waLink(o.telefone, `Olá, ${o.nome || ""}!`))}">WhatsApp</a>` : ""}${o.email ? `<a href="mailto:${esc(o.email)}">E-mail</a>` : ""}${o.tipo === "rua" ? `<button data-o="${esc(o.id)}">Abrir álbum</button>` : ""}</div>
+      </div>`;
+    }).join("");
+    app.innerHTML = `<h1>Minhas <em>vendas</em></h1><p class="mu">Relatório interno: só você vê esta tela.</p>
+      <div class="periodos" role="tablist">${PERIODOS.map(([k, t]) => `<button data-p="${k}" class="${S.periodo === k ? "on" : ""}">${t}</button>`).join("")}</div>
+      <div class="kpis">
+        <div class="kpi big"><span>Total recebido</span><b>${brl(total)}</b></div>
+        <div class="kpi"><span>Vendas</span><b>${lista.length}</b></div>
+        <div class="kpi"><span>Fotos vendidas</span><b>${nFotos}</b></div>
+        <div class="kpi"><span>Média por venda</span><b>${brl(lista.length ? Math.round(total / lista.length) : 0)}</b></div>
+        <div class="kpi"><span>Por foto</span><b>${brl(nFotos ? Math.round(total / nFotos) : 0)}</b></div>
+      </div>
+      ${itens || `<p class="mu" style="text-align:center;padding:20px">Nenhuma venda neste período.</p>`}`;
+    app.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { S.periodo = b.dataset.p; desenhar(); });
     app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => { S.pedido = b.dataset.o; ir("cobranca"); });
   };
   desenhar();
