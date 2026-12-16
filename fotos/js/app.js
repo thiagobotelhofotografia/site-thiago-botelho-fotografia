@@ -89,7 +89,7 @@ function copiao(fotos, sel, opts = {}) {
     <div class="cs">${fotos.map(p => { const on = sel && sel.has(p.id), sold = opts.vendidas && opts.vendidas.has(p.id); return `<div class="fw">
       <button class="fr ${on ? "sel" : ""} ${sold && opts.del ? "sold" : ""}" data-s="${esc(p.id)}" aria-pressed="${!!on}" aria-label="Foto ${p.n || ""}"><img src="${esc(p.previewUrl)}" alt="" draggable="false" loading="lazy"><span>${pad(p.n || 0)}<b>${on ? "✓" : ""}</b></span></button>
       <button class="zm" data-v="${esc(p.id)}" aria-label="Ver foto ${p.n || ""} maior">⤢</button></div>`; }).join("")}
-      ${fotos.length ? "" : `<p class="sm" style="grid-column:1/-1;color:#bbb;padding:20px;text-align:center">${opts.vazio || "Nenhuma foto ainda."}</p>`}</div></div>`;
+      ${fotos.length ? "" : `<p class="sm" style="grid-column:1/-1;color:var(--muted);padding:20px;text-align:center">${opts.vazio || "Nenhuma foto ainda."}</p>`}</div></div>`;
 }
 function ligarCopiao(fotos, sel, redesenhar, podeSel = () => true) {
   app.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
@@ -373,39 +373,91 @@ function vAjustes() {
 }
 
 // ================== CLIENTE (link da galeria) ==================
+// Desenhos do passo a passo (traço fino, cor da marca)
+const ICO = {
+  escolher: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="26" height="20" rx="3" fill="#f3efe8"/><circle cx="13" cy="17" r="2.5"/><path d="M7 28l7-7 5 5 4-4 8 8"/><rect x="17" y="18" width="26" height="20" rx="3" fill="#fff"/><path d="M19 36l7-7 5 5 4-4 8 8" opacity=".5"/><circle cx="38" cy="14" r="7" fill="#a9742b" stroke="#a9742b"/><path d="M35 14l2.2 2.2L41 12.4" stroke="#fff"/></svg>`,
+  contato: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="28" height="20" rx="3" fill="#f3efe8"/><path d="M5 13l13 10 13-10"/><rect x="27" y="17" width="16" height="26" rx="4" fill="#fff"/><path d="M33 39h4"/><path d="M31 23h8M31 27h6" opacity=".5"/></svg>`,
+  pagar: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="12" width="30" height="20" rx="3" fill="#f3efe8"/><path d="M4 18h30"/><path d="M9 26h8"/><path d="M36 22l7 7-7 7-7-7z" fill="#fff"/><path d="M33.5 29h5" opacity=".6"/></svg>`,
+  receber: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="14" width="34" height="24" rx="3" fill="#f3efe8"/><path d="M6 16l16 12 16-12"/><rect x="24" y="4" width="18" height="14" rx="2" fill="#fff"/><path d="M26 16l5-5 4 4 2-2 4 4" opacity=".6"/><circle cx="38" cy="36" r="7" fill="#a9742b" stroke="#a9742b"/><path d="M35 36l2.2 2.2L41 34.4" stroke="#fff"/></svg>`
+};
+function passoAPasso(atual) {
+  const it = [
+    ["escolher", "Escolha suas fotos", "Toque nas que você mais gostou"],
+    ["contato", "Deixe seu contato", "E-mail e WhatsApp para a entrega"],
+    ["pagar", "Pague com segurança", "Pix ou cartão, pelo Mercado Pago"],
+    ["receber", "Receba no e-mail", "Na hora! Não achou? Olhe a caixa de spam"]
+  ];
+  return `<ol class="steps" aria-label="Como funciona">${it.map(([k, t, d], i) =>
+    `<li class="${i + 1 === atual ? "on" : i + 1 < atual ? "done" : ""}" style="color:var(--acc)"><i>${i + 1}</i>${ICO[k]}<strong style="color:var(--ink)">${t}</strong><span>${d}</span></li>`).join("")}</ol>`;
+}
+const ICO_MAIL = `<svg viewBox="0 0 24 24" fill="none" stroke="#a9742b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>`;
+const emailOk = e => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e);
+
 async function modoCliente(gid) {
   proteger();
-  document.querySelector(".brand span").textContent = LOJA.nome;
+  $("#marca").innerHTML = `Thiago Botelho <em>Fotografia</em>`;
+  document.querySelector(".brand span").textContent = "";
   const gs = await getDoc(doc(db, "galerias", gid));
-  if (!gs.exists()) { app.innerHTML = `<h1>Galeria não encontrada</h1><p class="mu">Confira o link com o fotógrafo.</p>`; return; }
+  if (!gs.exists()) { app.innerHTML = `<p class="eyebrow">Ops</p><h1>Galeria não encontrada</h1><p class="mu">Confira o link com o fotógrafo, ou peça um novo pelo WhatsApp.</p>`; return; }
   const g = { id: gs.id, ...gs.data() };
   await carregarFotos(gid);
   const sel = new Set(); let passo = "escolher";
+  const dados = { nome: "", email: "", email2: "", telefone: "" };
   const desenhar = () => {
     const n = sel.size, p = preco(g, n);
     if (passo === "escolher") {
-      app.innerHTML = `<h1>${esc(g.title)}</h1><p class="mu">Toque nas fotos que quiser. Depois do pagamento você recebe em alta resolução, sem marca d'água.</p>${tabela(g)}
-      <div style="margin-top:12px">${copiao(S.fotos, sel, { vazio: "As fotos ainda estão sendo enviadas. Volte daqui a pouco." })}</div>${incentivo(g, n)}`;
+      app.innerHTML = `<p class="eyebrow">${esc(g.title)}</p>
+      <h1>Oi! Que bom ter você <em>por aqui</em></h1>
+      <p class="hello">Foi um prazer registrar esse momento. Escolha com calma as fotos que mais combinam com você. Depois do pagamento, elas chegam no seu e-mail em alta resolução e sem marca d'água.</p>
+      ${passoAPasso(1)}
+      <h2>Valores</h2>${tabela(g)}${incentivo(g, n)}
+      <div style="margin-top:14px">${copiao(S.fotos, sel, { vazio: "As fotos ainda estão sendo enviadas. Volte daqui a pouco." })}</div>
+      <p class="sm mu" style="text-align:center;margin-top:12px">Toque no ⤢ para ver a foto maior.</p>
+      <p class="assina">Com carinho, Thiago Botelho</p>`;
       ligarCopiao(S.fotos, sel, desenhar);
       paybar.hidden = !n;
-      paybar.innerHTML = n ? `<div><div><div class="pr">${brl(p.total)}</div><div class="sm mu">${n} foto(s)${p.pct ? ` · −${p.pct}%` : ""}</div></div><button class="b" id="pb">Continuar</button></div>` : "";
+      paybar.innerHTML = n ? `<div><div><div class="pr">${brl(p.total)}</div><div class="sm mu">${n} foto(s)${p.pct ? ` · −${p.pct}%` : ""}</div></div><button class="b" id="pb">Continuar →</button></div>` : "";
       if (n) $("#pb").onclick = () => { passo = "dados"; desenhar(); scrollTo(0, 0); };
     } else {
       paybar.hidden = true;
-      app.innerHTML = `<button class="b g" id="bk">← Voltar às fotos</button><h1>Pagar <em>${brl(p.total)}</em></h1><p class="mu">${n} foto(s)${p.pct ? ` com ${p.pct}% de desconto` : ""}</p>
-      <div class="card st"><div><label for="cn">Seu nome</label><input id="cn" autocomplete="name"></div>
-        <div><label for="ce">Seu e-mail (as fotos chegam nele)</label><input id="ce" type="email" inputmode="email" autocomplete="email" autocapitalize="off"></div>
-        <div><label for="ct">WhatsApp (opcional)</label><input id="ct" type="tel" inputmode="tel" autocomplete="tel"></div>
-        <button class="b" id="pg">Pagar com Pix ou cartão</button><p class="err" id="cerr"></p>
-        <p class="sm mu" style="margin:0">O pagamento é feito no Mercado Pago. Seus dados são usados só para entregar as fotos.</p></div>`;
+      const fotosSel = S.fotos.filter(f => sel.has(f.id));
+      app.innerHTML = `<button class="b g" id="bk">← Voltar às fotos</button>
+      ${passoAPasso(2)}
+      <h1>Quase <em>lá!</em></h1>
+      <p class="mu">${n} foto(s)${p.pct ? ` com ${p.pct}% de desconto` : ""} · <strong style="color:var(--ink)">${brl(p.total)}</strong></p>
+      <div class="resumo">${fotosSel.map(f => `<img src="${esc(f.previewUrl)}" alt="" draggable="false">`).join("")}</div>
+      <div class="card st" style="margin-top:14px">
+        <div><label for="cn">Seu nome</label><input id="cn" autocomplete="name" value="${esc(dados.nome)}"></div>
+        <div><label for="ce">Seu e-mail</label><input id="ce" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="voce@exemplo.com" value="${esc(dados.email)}"></div>
+        <div><label for="ce2">Confirme seu e-mail</label><input id="ce2" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Digite o e-mail de novo" value="${esc(dados.email2)}"><div class="hint" id="h2"></div></div>
+        <div><label for="ct">Seu WhatsApp</label><input id="ct" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="${esc(dados.telefone)}"></div>
+        <div class="mail">${ICO_MAIL}<div>As fotos chegam <strong>nesse e-mail</strong> logo depois do pagamento. Se não aparecerem na caixa de entrada, olhe em <strong>Spam</strong> ou <strong>Promoções</strong>.</div></div>
+        <button class="b" id="pg">Ir para o pagamento · ${brl(p.total)}</button><p class="err" id="cerr"></p>
+        <p class="sm mu" style="margin:0;text-align:center">Pix ou cartão, pelo Mercado Pago. Depois de pagar, você volta para cá e acompanha a liberação das fotos.</p></div>`;
+      const ce = $("#ce"), ce2 = $("#ce2"), h2 = $("#h2");
+      const conferir = () => {
+        const a = ce.value.trim().toLowerCase(), b = ce2.value.trim().toLowerCase();
+        ce2.classList.remove("bad"); h2.className = "hint"; h2.textContent = "";
+        if (!b) return;
+        if (a === b && emailOk(a)) { h2.className = "hint ok"; h2.textContent = "✓ Os e-mails conferem"; }
+        else if (b.length >= a.length || !a.startsWith(b)) { h2.className = "hint no"; h2.textContent = "Os e-mails estão diferentes"; }
+      };
+      ["cn", "ce", "ce2", "ct"].forEach(id => $("#" + id).addEventListener("input", () => {
+        dados.nome = $("#cn").value; dados.email = ce.value; dados.email2 = ce2.value; dados.telefone = $("#ct").value; conferir();
+      }));
+      conferir();
       $("#bk").onclick = () => { passo = "escolher"; desenhar(); };
       $("#pg").onclick = async () => {
-        const nome = $("#cn").value.trim(), email = $("#ce").value.trim(), telefone = $("#ct").value;
-        if (!nome) return $("#cerr").textContent = "Digite seu nome.";
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $("#cerr").textContent = "Digite um e-mail válido para receber as fotos.";
-        const b = $("#pg"); b.disabled = true; b.textContent = "Abrindo o Mercado Pago…";
+        const nome = $("#cn").value.trim(), email = ce.value.trim().toLowerCase(), email2 = ce2.value.trim().toLowerCase(), telefone = $("#ct").value;
+        const erro = (t, el) => { $("#cerr").textContent = t; if (el) { el.classList.add("bad"); el.focus(); } };
+        app.querySelectorAll("input").forEach(i => i.classList.remove("bad"));
+        if (!nome) return erro("Digite seu nome.", $("#cn"));
+        if (!emailOk(email)) return erro("Digite um e-mail válido. É nele que as fotos chegam.", ce);
+        if (email !== email2) return erro("Os dois e-mails estão diferentes. Confira, por favor.", ce2);
+        if (telefone.replace(/\D/g, "").length < 10) return erro("Digite seu WhatsApp com DDD.", $("#ct"));
+        const b = $("#pg"); b.disabled = true; b.textContent = "Abrindo o Mercado Pago…"; $("#cerr").textContent = "";
         try { const r = await fn("criarCobrancaRua")({ galeria: g.id, photoIds: [...sel], nome, email, telefone }); location.href = r.data.pagar; }
-        catch (e) { $("#cerr").textContent = e.message || "Não deu para abrir o pagamento."; b.disabled = false; b.textContent = "Pagar com Pix ou cartão"; }
+        catch (e) { $("#cerr").textContent = e.message || "Não deu para abrir o pagamento."; b.disabled = false; b.textContent = `Ir para o pagamento · ${brl(p.total)}`; }
       };
     }
   };
