@@ -85,6 +85,25 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 #escudo{position:fixed;inset:0;z-index:50;background:#111;color:#fff;display:none;place-items:center;text-align:center;padding:24px}#escudo.on{display:grid}
 .aviso{background:#fff3cd;color:#5c4400;padding:12px 20px;font-weight:600}
 
+
+/* Relatório de vendas */
+.periodos{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.periodos::-webkit-scrollbar{display:none}
+.periodos button{flex:0 0 auto;font:inherit;font-weight:600;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;min-height:38px}
+.periodos button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.kpi span{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:30px;line-height:1.15;margin-top:4px}
+.kpi.big{grid-column:1/-1;background:var(--ink);border-color:var(--ink);color:#fff}.kpi.big span{color:#c9c2b6}.kpi.big b{font-size:40px;color:#fff}
+.venda{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.venda .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.venda .top>div:first-child{flex:1}
+.venda .val{flex:0 0 auto;font-family:"Instrument Serif",Georgia,serif;font-size:24px;line-height:1;white-space:nowrap}
+.venda .mini{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+.venda .mini img,.venda .mini i{width:62px;height:46px;object-fit:cover;border-radius:6px;flex:0 0 auto;background:var(--soft)}
+.venda .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.venda .acts a,.venda .acts button{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer}
+.dia{font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+
 /* Cliente: boas-vindas e passo a passo */
 .eyebrow{font:600 11px/1 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin-top:18px}
 .hello{font-size:17px;color:#4a463f;max-width:56ch}
@@ -111,6 +130,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 <nav class="sw" id="nav" hidden>
   <button data-n="gal" class="on">Galerias</button>
   <button data-n="alb">Álbuns</button>
+  <button data-n="ven">Vendas</button>
   <button data-n="cfg">Ajustes</button>
 </nav>
 <main id="app"><div class="spin"></div></main>
