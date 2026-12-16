@@ -74,7 +74,12 @@ async function carregarGalerias() {
   const s = await getDocs(collection(db, "galerias"));
   S.gals = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 9e9) - (a.createdAt?.seconds || 9e9));
 }
-async function carregarFotos(gid) {
+async function carregarFotos(gid, publico) {
+  // Cliente (sem login): as amostras vêm do servidor, sem acesso às fichas das fotos
+  if (publico) {
+    try { S.fotos = (await fn("fotosDaGaleria")({ galeria: gid })).data.fotos; return; }
+    catch (e) { if (e.code !== "functions/not-found" && e.code !== "functions/internal") throw e; }
+  }
   const s = await getDocs(query(collection(db, "photos"), where("galeria", "==", gid)));
   S.fotos = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.n || 0) - (b.n || 0));
 }
@@ -402,7 +407,7 @@ async function modoCliente(gid) {
   const gs = await getDoc(doc(db, "galerias", gid));
   if (!gs.exists()) { app.innerHTML = `<p class="eyebrow">Ops</p><h1>Galeria não encontrada</h1><p class="mu">Confira o link com o fotógrafo, ou peça um novo pelo WhatsApp.</p>`; return; }
   const g = { id: gs.id, ...gs.data() };
-  await carregarFotos(gid);
+  await carregarFotos(gid, true);
   const sel = new Set(); let passo = "escolher";
   const dados = { nome: "", email: "", email2: "", telefone: "" };
   const desenhar = () => {

@@ -30,7 +30,7 @@ export function reduzir(img, max) {
   return cv;
 }
 
-export function fazerAmostra(img, texto, max = 1600) {
+export function fazerAmostra(img, texto, max = 1200) {   // amostra pequena: difícil de reaproveitar
   const cv = reduzir(img, max);
   desenharMarca(cv.getContext("2d"), cv.width, cv.height, texto);
   return new Promise(r => cv.toBlob(r, "image/jpeg", 0.82));

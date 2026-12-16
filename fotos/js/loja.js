@@ -1,8 +1,7 @@
 import { db, fn, auth, entrar, configurado, avisoConfig, ligarCabecalho, esc, brl } from "./firebase.js";
-import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { LOJA } from "./config.js";
 import { proteger } from "./protect.js";
-import { assinaturas, buscar, arquivoParaImagem, carregarRosto } from "./face.js";
+import { assinaturas, arquivoParaImagem, carregarRosto } from "./face.js";
 
 const $ = id => document.getElementById(id);
 proteger();
@@ -77,7 +76,10 @@ $("selfie").onchange = async e => {
     const img = await arquivoParaImagem(f);
     const rostos = await assinaturas(img);
     if (!rostos.length) { $("statusRosto").textContent = "Não encontrei um rosto na selfie. Tente outra, mais de perto e com boa luz."; return; }
-    filtroRosto = buscar(rostos[0], fotos, LOJA.limiarRosto);
+    // O servidor compara a assinatura do rosto (128 números); a selfie não sai do celular
+    const ids = (await fn("buscarRosto")({ d: Array.from(rostos[0]), limiar: LOJA.limiarRosto })).data.ids;
+    const porId = new Map(fotos.map(p => [p.id, p]));
+    filtroRosto = ids.map(id => porId.get(id)).filter(Boolean);
     $("txtRosto").textContent = filtroRosto.length ? `Você aparece em ${filtroRosto.length} foto(s)` : "Nenhuma foto encontrada com o seu rosto";
     $("filtroRosto").hidden = false;
     $("mRosto").classList.remove("on");
@@ -99,8 +101,7 @@ if (!avisoConfig()) {
     }
     desenhar();
   });
-  const snap = await getDocs(query(collection(db, "photos"), orderBy("createdAt", "desc")));
-  fotos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  fotos = (await fn("fotosDaLoja")()).data.fotos;
   [...new Set(fotos.map(p => p.event).filter(Boolean))].sort().forEach(ev => {
     const o = document.createElement("option"); o.value = ev; o.textContent = ev; $("evento").append(o);
   });
