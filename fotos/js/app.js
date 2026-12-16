@@ -62,7 +62,9 @@ function assinatura() {
   if (cfg.site) l.push(`Site: ${cfg.site}`);
   return l.join("\n");
 }
-const textoCobranca = o => `Olá, ${o.nome}! Suas ${o.photoIds.length} foto(s) estão prontas 📸 Pague ${brl(Math.round(o.total * 100))} com Pix ou cartão e receba em alta resolução, sem marca d'água:\n${o.pagar}${assinatura()}`;
+// O cliente paga na nossa página de entrega (Pix na própria página ou cartão no Mercado Pago)
+const linkPagar = o => o.entrega || o.pagar;
+const textoCobranca = o => `Olá, ${o.nome}! Suas ${o.photoIds.length} foto(s) estão prontas 📸 Pague ${brl(Math.round(o.total * 100))} com Pix ou cartão e receba em alta resolução, sem marca d'água:\n${linkPagar(o)}${assinatura()}`;
 const textoFotos = o => `Olá, ${o.nome}! Suas fotos estão aqui 📸\n${o.entrega}${assinatura()}`;
 const textoGaleria = g => { const ts = tiersOf(g); return `Suas fotos estão prontas 📸 Escolha as que quiser (${brl(Math.round(g.price * 100))} cada${ts.length ? `; a partir de ${ts[0].min} fotos tem ${ts[0].pct}% de desconto` : ""}) e pague com Pix ou cartão:\n${galLink(g.id)}${assinatura()}`; };
 
@@ -301,9 +303,9 @@ function vCobranca() {
       <div class="row" style="margin-top:10px"><a class="b ok" target="_blank" rel="noopener" href="${esc(waLink(o.telefone, textoFotos(o)))}">Enviar fotos no WhatsApp</a><button class="b s" id="cp">Copiar link</button></div>`
     : `
       <h2>O cliente aponta a câmera e paga</h2><div class="qr" id="qr"></div>
-      <p class="mu sm" style="text-align:center">Pix ou cartão, pelo Mercado Pago. Esta tela muda sozinha quando o pagamento for aprovado.</p>
+      <p class="mu sm" style="text-align:center">Pix ou cartão. Esta tela muda sozinha quando o pagamento for aprovado.</p>
       <div class="spin"></div>
-      <div class="lk">${esc(o.pagar)}</div>
+      <div class="lk">${esc(linkPagar(o))}</div>
       <div class="row" style="margin-top:10px"><a class="b" target="_blank" rel="noopener" href="${esc(waLink(o.telefone, textoCobranca(o)))}">Mandar no WhatsApp</a><button class="b s" id="cp">Copiar link</button></div>
       <button class="b s" id="conf" style="margin-top:10px">Conferir pagamento agora</button>
       <button class="b s" id="man" style="margin-top:10px">Recebi por fora — liberar fotos</button>
@@ -313,7 +315,7 @@ function vCobranca() {
         <div class="row"><button class="b ok" id="mok">Liberar fotos</button><button class="b g" id="mx">Cancelar</button></div>
       </div>
       ${o.email ? `<a class="b s" style="margin-top:10px" href="mailto:${esc(o.email)}?subject=${encodeURIComponent("Suas fotos")}&body=${encodeURIComponent(textoCobranca(o))}">Mandar por e-mail</a>` : ""}`}`;
-    qr($("#qr"), pago ? o.entrega : o.pagar);
+    qr($("#qr"), pago ? o.entrega : linkPagar(o));
     $("#cp").onclick = e => copiar(e.target, pago ? textoFotos(o) : textoCobranca(o));
     $("#bk").onclick = () => { if (o.galeria && S.gals.some(g => g.id === o.galeria)) { S.gid = o.galeria; ir("galeria"); } else ir("alb"); };
     const mb = $("#man"); if (mb) {
@@ -433,7 +435,7 @@ async function modoCliente(gid) {
         <div><label for="ct">Seu WhatsApp</label><input id="ct" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000" value="${esc(dados.telefone)}"></div>
         <div class="mail">${ICO_MAIL}<div>As fotos chegam <strong>nesse e-mail</strong> logo depois do pagamento. Se não aparecerem na caixa de entrada, olhe em <strong>Spam</strong> ou <strong>Promoções</strong>.</div></div>
         <button class="b" id="pg">Ir para o pagamento · ${brl(p.total)}</button><p class="err" id="cerr"></p>
-        <p class="sm mu" style="margin:0;text-align:center">Pix ou cartão, pelo Mercado Pago. Depois de pagar, você volta para cá e acompanha a liberação das fotos.</p></div>`;
+        <p class="sm mu" style="margin:0;text-align:center">Pix (na própria página) ou cartão. Assim que o pagamento cair, as fotos são liberadas na hora.</p></div>`;
       const ce = $("#ce"), ce2 = $("#ce2"), h2 = $("#h2");
       const conferir = () => {
         const a = ce.value.trim().toLowerCase(), b = ce2.value.trim().toLowerCase();
@@ -455,8 +457,8 @@ async function modoCliente(gid) {
         if (!emailOk(email)) return erro("Digite um e-mail válido. É nele que as fotos chegam.", ce);
         if (email !== email2) return erro("Os dois e-mails estão diferentes. Confira, por favor.", ce2);
         if (telefone.replace(/\D/g, "").length < 10) return erro("Digite seu WhatsApp com DDD.", $("#ct"));
-        const b = $("#pg"); b.disabled = true; b.textContent = "Abrindo o Mercado Pago…"; $("#cerr").textContent = "";
-        try { const r = await fn("criarCobrancaRua")({ galeria: g.id, photoIds: [...sel], nome, email, telefone }); location.href = r.data.pagar; }
+        const b = $("#pg"); b.disabled = true; b.textContent = "Preparando o pagamento…"; $("#cerr").textContent = "";
+        try { const r = await fn("criarCobrancaRua")({ galeria: g.id, photoIds: [...sel], nome, email, telefone }); location.href = r.data.entrega || r.data.pagar; }
         catch (e) { $("#cerr").textContent = e.message || "Não deu para abrir o pagamento."; b.disabled = false; b.textContent = `Ir para o pagamento · ${brl(p.total)}`; }
       };
     }
