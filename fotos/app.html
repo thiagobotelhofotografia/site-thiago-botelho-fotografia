@@ -86,6 +86,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset
 .aviso{background:#fff3cd;color:#5c4400;padding:12px 20px;font-weight:600}
 
 
+
+/* Página de álbuns e senha */
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(min-width:620px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.alb{display:block;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:var(--ink);box-shadow:0 14px 34px -26px rgba(28,27,24,.35);transition:transform .15s}
+.alb:active{transform:scale(.98)}
+.alb .capa{position:relative;aspect-ratio:4/3;background:var(--soft)}
+.alb .capa img{width:100%;height:100%;object-fit:cover;display:block}
+.alb .tranca{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#f3efe8,#ebe3d6)}.alb .tranca svg{width:52px;height:52px}
+.alb .sel{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 9px}
+.alb .info{padding:10px 12px 12px;display:grid;gap:2px}.alb .info strong{font-size:15px;line-height:1.25}.alb .info span{font-size:12.5px;color:var(--muted)}
+.voltar{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:var(--acc);text-decoration:none}
+.cadeado{width:72px;height:72px;margin:28px auto 6px;border-radius:999px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.cadeado svg{width:40px;height:40px}
+.chk{display:flex;align-items:center;gap:10px;font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;padding:0;accent-color:var(--acc);flex:0 0 auto}
+details.card summary{cursor:pointer;list-style:none}details.card summary::-webkit-details-marker{display:none}details.card summary::after{content:" ▾";color:var(--muted)}
+
 /* Relatório de vendas */
 .periodos{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.periodos::-webkit-scrollbar{display:none}
 .periodos button{flex:0 0 auto;font:inherit;font-weight:600;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;min-height:38px}
