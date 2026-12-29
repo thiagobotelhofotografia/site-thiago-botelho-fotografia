@@ -13,6 +13,13 @@ const brl = c => (c / 100).toLocaleString("pt-BR", { style: "currency", currency
 const pad = n => String(n).padStart(2, "0");
 const BASE = location.href.replace(/[^/]*([?#].*)?$/, "");          // .../fotos/
 const galLink = id => `${BASE}app.html?g=${id}`;
+const albunsLink = () => `${BASE}albuns.html`;
+// Link que o fotógrafo compartilha: num álbum com senha, leva a chave de acesso (o cliente entra sem digitar)
+const linkCompartilhar = (g, sg) => g.protegida && sg && sg.acesso ? `${galLink(g.id)}&a=${sg.acesso}` : galLink(g.id);
+const novaChave = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join("");
+const hojeISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const dataLonga = iso => iso ? new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }) : "";
+let acaoVisor = null;   // botão extra no visor (o fotógrafo usa para escolher a capa)
 const DEF_TIERS = [{ min: 3, pct: 10 }, { min: 5, pct: 15 }, { min: 10, pct: 20 }];
 
 function toast(t) { const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.append(el); setTimeout(() => el.remove(), 2600); }
@@ -66,7 +73,7 @@ function assinatura() {
 const linkPagar = o => o.entrega || o.pagar;
 const textoCobranca = o => `Olá, ${o.nome}! Suas ${o.photoIds.length} foto(s) estão prontas 📸 Pague ${brl(Math.round(o.total * 100))} com Pix ou cartão e receba em alta resolução, sem marca d'água:\n${linkPagar(o)}${assinatura()}`;
 const textoFotos = o => `Olá, ${o.nome}! Suas fotos estão aqui 📸\n${o.entrega}${assinatura()}`;
-const textoGaleria = g => { const ts = tiersOf(g); return `Suas fotos estão prontas 📸 Escolha as que quiser (${brl(Math.round(g.price * 100))} cada${ts.length ? `; a partir de ${ts[0].min} fotos tem ${ts[0].pct}% de desconto` : ""}) e pague com Pix ou cartão:\n${galLink(g.id)}${assinatura()}`; };
+const textoGaleria = (g, sg) => { const ts = tiersOf(g); return `Suas fotos estão prontas 📸 Escolha as que quiser (${brl(Math.round(g.price * 100))} cada${ts.length ? `; a partir de ${ts[0].min} fotos tem ${ts[0].pct}% de desconto` : ""}) e pague com Pix ou cartão:\n${linkCompartilhar(g, sg)}${assinatura()}`; };
 
 // ---------- Dados ----------
 const S = { view: "gal", gid: null, gals: [], fotos: [], sel: new Set(), del: false, pedido: null, filtro: "all", busca: "", periodo: "30", parar: null, vendidas: new Set() };
@@ -74,12 +81,9 @@ async function carregarGalerias() {
   const s = await getDocs(collection(db, "galerias"));
   S.gals = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 9e9) - (a.createdAt?.seconds || 9e9));
 }
-async function carregarFotos(gid, publico) {
-  // Cliente (sem login): as amostras vêm do servidor, sem acesso às fichas das fotos
-  if (publico) {
-    try { S.fotos = (await fn("fotosDaGaleria")({ galeria: gid })).data.fotos; return; }
-    catch (e) { if (e.code !== "functions/not-found" && e.code !== "functions/internal") throw e; }
-  }
+async function carregarFotos(gid, publico, cred = {}) {
+  // Cliente (sem login): as amostras vêm do servidor (que confere a senha, se o álbum tiver)
+  if (publico) { S.fotos = (await fn("fotosDaGaleria")({ galeria: gid, ...cred })).data.fotos; return; }
   const s = await getDocs(query(collection(db, "photos"), where("galeria", "==", gid)));
   S.fotos = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.n || 0) - (b.n || 0));
 }
@@ -110,7 +114,7 @@ function visor(fotos, i, sel, redesenhar, podeSel) {
   const el = document.createElement("div"); el.id = "lb";
   const draw = () => {
     const p = fotos[i], on = sel.has(p.id);
-    el.innerHTML = `<div class="bt"><span>${pad(p.n || i + 1)} / ${fotos.length}</span><button data-x>Fechar</button></div>
+    el.innerHTML = `<div class="bt"><span>${pad(p.n || i + 1)} / ${fotos.length}</span>${acaoVisor ? `<button data-c>${esc(acaoVisor.rotulo(p))}</button>` : ""}<button data-x>Fechar</button></div>
       <img src="${esc(p.previewUrl)}" alt="" draggable="false">
       <div class="bt"><button data-p ${i ? "" : "disabled"}>‹</button><button data-t class="${on ? "on" : ""}">${on ? "✓ Escolhida" : "Escolher"}</button><button data-n ${i < fotos.length - 1 ? "" : "disabled"}>›</button></div>`;
   };
@@ -119,6 +123,7 @@ function visor(fotos, i, sel, redesenhar, podeSel) {
   el.onclick = e => {
     const t = e.target.closest("button"); if (!t) return;
     if (t.hasAttribute("data-x")) return fechar();
+    if (t.hasAttribute("data-c") && acaoVisor) { Promise.resolve(acaoVisor.fazer(fotos[i])).then(draw); return; }
     if (t.hasAttribute("data-p") && i > 0) i--;
     if (t.hasAttribute("data-n") && i < fotos.length - 1) i++;
     if (t.hasAttribute("data-t")) { const id = fotos[i].id; if (!podeSel(id)) return toast("Essa foto já foi vendida."); sel.has(id) ? sel.delete(id) : sel.add(id); }
@@ -126,20 +131,20 @@ function visor(fotos, i, sel, redesenhar, podeSel) {
   };
   document.addEventListener("keydown", key); draw(); document.body.append(el);
 }
-function confirmarDigitando(titulo, texto, fazer) {
+function confirmarDigitando(titulo, texto, fazer, palavra = "EXCLUIR") {
   const el = document.createElement("div"); el.id = "cf";
   el.innerHTML = `<div class="card st" role="dialog" aria-modal="true"><h2 style="margin:0">${esc(titulo)}</h2><p class="mu" style="margin:0">${texto}</p>
-    <div><label for="cfi">Para confirmar, digite <strong>EXCLUIR</strong></label><input id="cfi" autocomplete="off" autocapitalize="characters" placeholder="EXCLUIR"></div>
+    <div><label for="cfi">Para confirmar, digite <strong>${esc(palavra)}</strong></label><input id="cfi" autocomplete="off" autocapitalize="characters" placeholder="${esc(palavra)}"></div>
     <div class="row"><button class="b s" data-c="0">Cancelar</button><button class="b red" data-c="1" disabled>Apagar</button></div></div>`;
   document.body.append(el);
   const inp = el.querySelector("#cfi"), ok = el.querySelector('[data-c="1"]');
-  inp.oninput = () => ok.disabled = inp.value.trim() !== "EXCLUIR";
+  inp.oninput = () => ok.disabled = inp.value.trim().toUpperCase() !== palavra;
   el.onclick = e => { const c = e.target.dataset && e.target.dataset.c; if (e.target === el || c === "0") el.remove(); if (c === "1" && !ok.disabled) { el.remove(); fazer(); } };
   inp.focus();
 }
 
 // ================== FOTÓGRAFO ==================
-function ir(v) { S.view = v; if (S.parar) { S.parar(); S.parar = null; } nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.n === v || (v === "galeria" && b.dataset.n === "gal") || (v === "cobranca" && b.dataset.n === "alb"))); paybar.hidden = true; render(); scrollTo(0, 0); }
+function ir(v) { S.view = v; acaoVisor = null; if (S.parar) { S.parar(); S.parar = null; } nav.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.n === v || (v === "galeria" && b.dataset.n === "gal") || (v === "cobranca" && b.dataset.n === "alb"))); paybar.hidden = true; render(); scrollTo(0, 0); }
 nav.onclick = e => { const b = e.target.closest("[data-n]"); if (b) { S.gid = null; ir(b.dataset.n); } };
 function render() { ({ gal: vGalerias, galeria: vGaleria, cobrar: vCobrar, cobranca: vCobranca, alb: vAlbuns, ven: vVendas, cfg: vAjustes })[S.view](); }
 
@@ -153,18 +158,32 @@ async function vGalerias() {
     <div><label for="gp">Preço por foto (R$)</label><input id="gp" type="number" inputmode="decimal" step="0.01" min="1" value="${LOJA.precoPadrao.toFixed(2)}"></div>
     <div><label>Desconto por quantidade</label>${DEF_TIERS.map((t, i) => `<div class="row" style="margin-bottom:6px"><input id="tm${i}" type="number" inputmode="numeric" min="2" value="${t.min}" aria-label="A partir de quantas fotos"><input id="tp${i}" type="number" inputmode="numeric" min="0" max="90" value="${t.pct}" aria-label="Desconto em porcentagem"></div>`).join("")}
       <p class="sm mu" style="margin:0">À esquerda: a partir de quantas fotos. À direita: % de desconto em cada foto. Ponha 0 para não usar.</p></div>
+    <div><label for="gd">Data do evento</label><input id="gd" type="date" value="${hojeISO()}"></div>
+    <label class="chk"><input type="checkbox" id="gl" checked> Mostrar na página de todos os álbuns</label>
+    <label class="chk"><input type="checkbox" id="gs"> Proteger com senha</label>
+    <div id="gsb" hidden><label for="gsv">Senha do álbum</label><input id="gsv" autocomplete="off" autocapitalize="off" placeholder="Ex.: praia2026">
+      <p class="sm mu" style="margin:6px 0 0">Quem abrir pela página de álbuns precisa digitar a senha. O link que você compartilha pelo app já entra direto.</p></div>
     <button class="b" id="criar">Criar galeria</button><p class="err" id="gerr"></p></div>
+  <div class="card st" style="margin-top:14px"><h2 style="margin:0">Página com todos os álbuns</h2>
+    <p class="mu sm" style="margin:0">Para o cliente procurar o álbum dele: cada um aparece com capa, nome e data.</p>
+    <div class="lk">${esc(albunsLink())}</div>
+    <div class="row"><button class="b s" id="cpa">Copiar link</button><a class="b s" target="_blank" rel="noopener" href="${esc(waLink("", `Veja os álbuns de fotos e encontre as suas 📸\n${albunsLink()}${assinatura()}`))}">WhatsApp</a><a class="b s" target="_blank" rel="noopener" href="albuns.html">Abrir</a></div></div>
   <h2>Galerias (${S.gals.length})</h2>
-  ${S.gals.length ? S.gals.map(g => `<button class="it" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:10px"><strong>${esc(g.title)}</strong><span class="pill">${brl(Math.round(g.price * 100))}/foto</span></div><span class="mu sm">Criada em ${quando(g.createdAt)}</span></button>`).join("") : `<p class="mu">Nenhuma galeria ainda.</p>`}`;
+  ${S.gals.length ? S.gals.map(g => `<button class="it" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:10px"><strong>${g.protegida ? "🔒 " : ""}${esc(g.title)}</strong><span class="pill">${brl(Math.round(g.price * 100))}/foto</span></div><span class="mu sm">${g.data ? dataLonga(g.data) : "Criada em " + quando(g.createdAt)}${g.listar === false ? " · fora da página de álbuns" : ""}</span></button>`).join("") : `<p class="mu">Nenhuma galeria ainda.</p>`}`;
+  $("#gs").onchange = e => { $("#gsb").hidden = !e.target.checked; if (e.target.checked) $("#gsv").focus(); };
+  $("#cpa").onclick = e => copiar(e.target, albunsLink());
   $("#criar").onclick = async () => {
     const title = $("#gt").value.trim(), price = Math.round(Number($("#gp").value) * 100) / 100;
     if (!title) return $("#gerr").textContent = "Dê um nome para a galeria.";
     if (!(price >= 1)) return $("#gerr").textContent = "O preço precisa ser de pelo menos R$ 1,00.";
     const tiers = DEF_TIERS.map((_, i) => ({ min: Math.round(+$(`#tm${i}`).value), pct: Math.round(+$(`#tp${i}`).value) })).filter(t => t.min >= 2 && t.pct > 0 && t.pct < 100);
+    const protegida = $("#gs").checked, senha = $("#gsv").value.trim();
+    if (protegida && senha.length < 4) return $("#gerr").textContent = "A senha precisa ter pelo menos 4 letras ou números.";
     $("#criar").disabled = true;
     try {
       const r = doc(collection(db, "galerias"));
-      await setDoc(r, { title, price, tiers, createdAt: serverTimestamp() });
+      if (protegida) await setDoc(doc(db, "senhasGaleria", r.id), { senha, acesso: novaChave() });
+      await setDoc(r, { title, price, tiers, data: $("#gd").value || hojeISO(), listar: $("#gl").checked, protegida, createdAt: serverTimestamp() });
       S.gid = r.id; await carregarGalerias(); ir("galeria");
     } catch (e) { $("#gerr").textContent = "Não deu para criar: " + (e.code || e.message); $("#criar").disabled = false; }
   };
@@ -177,6 +196,9 @@ async function vGaleria() {
   app.innerHTML = `<div class="spin"></div>`;
   await carregarFotos(g.id);
   const pedidos = (await carregarPedidos()).filter(o => o.galeria === g.id);
+  let sg = g.protegida ? (await getDoc(doc(db, "senhasGaleria", g.id))).data() || null : null;
+  acaoVisor = { rotulo: p => g.capaId === p.id ? "★ Capa do álbum" : "☆ Usar como capa",
+    fazer: async p => { await setDoc(doc(db, "galerias", g.id), { capaId: p.id }, { merge: true }); g.capaId = p.id; toast("Capa do álbum escolhida ✓"); } };
   S.vendidas = new Set(pedidos.filter(o => o.status === "paid").flatMap(o => o.photoIds));
   const desenhar = () => {
     const n = S.sel.size, p = preco(g, n);
@@ -193,15 +215,38 @@ async function vGaleria() {
     <div style="margin-top:12px">${copiao(S.fotos, S.sel, { del: S.del, vendidas: S.vendidas, vazio: 'Toque em "Adicionar fotos" ou "Câmera".' })}</div>
     ${!S.del && n ? incentivo(g, n) : ""}
     <h2>Link para o cliente escolher</h2>
-    <p class="mu sm">O cliente abre no celular, escolhe as fotos e paga sozinho. Não precisa de conta.</p>
-    <div class="lk">${esc(galLink(g.id))}</div>
-    <div class="row" style="margin-top:10px"><button class="b s" id="cpg">Copiar link</button><a class="b s" target="_blank" rel="noopener" href="${esc(waLink("", textoGaleria(g)))}">WhatsApp</a></div>
+    <p class="mu sm">O cliente abre no celular, escolhe as fotos e paga sozinho. Não precisa de conta.${g.protegida ? " Este link já leva a senha: quem recebe de você entra direto." : ""}</p>
+    <div class="lk">${esc(linkCompartilhar(g, sg))}</div>
+    <div class="row" style="margin-top:10px"><button class="b s" id="cpg">Copiar link</button><a class="b s" target="_blank" rel="noopener" href="${esc(waLink("", textoGaleria(g, sg)))}">WhatsApp</a></div>
+    <details class="card st" style="margin-top:16px"${S.abrirAj ? " open" : ""}><summary><strong>Ajustes do álbum</strong> <span class="mu sm">data, capa, senha</span></summary>
+      <div><label for="ad">Data do evento</label><input id="ad" type="date" value="${esc(g.data || "")}"></div>
+      <div class="sm"><strong>Capa:</strong> ${(() => { const c = S.fotos.find(f => f.id === g.capaId) || S.fotos[0]; return c ? `<img src="${esc(c.previewUrl)}" alt="Capa" style="display:block;width:120px;height:80px;object-fit:cover;border-radius:8px;margin:6px 0">` : ""; })()}<span class="mu">Para trocar, abra uma foto (⤢) e toque em "Usar como capa".</span></div>
+      <label class="chk"><input type="checkbox" id="al" ${g.listar === false ? "" : "checked"}> Mostrar na página de todos os álbuns</label>
+      <label class="chk"><input type="checkbox" id="as2" ${g.protegida ? "checked" : ""}> Proteger com senha</label>
+      <div id="asb" ${g.protegida ? "" : "hidden"}><label for="asv">Senha do álbum</label><input id="asv" autocomplete="off" autocapitalize="off" value="${esc((sg && sg.senha) || "")}">
+        <p class="sm mu" style="margin:6px 0 0">Se trocar a senha, os links antigos param de funcionar e o app gera um link novo.</p></div>
+      <button class="b" id="asg">Salvar ajustes</button><p class="err" id="aerr"></p></details>
     <div class="row" style="margin-top:20px">
       <button class="b s ${S.del ? "" : "rm"}" id="dm">${S.del ? "Sair do modo apagar" : "🗑 Apagar fotos"}</button>
       ${pedidos.some(o => o.status === "paid") ? "" : `<button class="b s rm" id="dg">Apagar galeria</button>`}
     </div>`;
     $("#bk").onclick = () => { S.gid = null; ir("gal"); };
-    $("#cpg").onclick = e => copiar(e.target, textoGaleria(g));
+    $("#cpg").onclick = e => copiar(e.target, textoGaleria(g, sg));
+    $("#as2").onchange = e => { $("#asb").hidden = !e.target.checked; };
+    $("#asg").onclick = async () => {
+      const protegida = $("#as2").checked, senha = $("#asv").value.trim();
+      if (protegida && senha.length < 4) return $("#aerr").textContent = "A senha precisa ter pelo menos 4 letras ou números.";
+      $("#asg").disabled = true;
+      try {
+        if (protegida) {
+          const nova = !sg || sg.senha !== senha ? { senha, acesso: novaChave() } : sg;
+          await setDoc(doc(db, "senhasGaleria", g.id), nova); sg = nova;
+        } else if (sg) { await deleteDoc(doc(db, "senhasGaleria", g.id)); sg = null; }
+        const dados = { data: $("#ad").value || g.data || hojeISO(), listar: $("#al").checked, protegida };
+        await setDoc(doc(db, "galerias", g.id), dados, { merge: true }); Object.assign(g, dados);
+        toast("Ajustes salvos ✓"); S.abrirAj = true; desenhar(); S.abrirAj = false;
+      } catch (e) { $("#aerr").textContent = "Não deu para salvar: " + (e.code || e.message); $("#asg").disabled = false; }
+    };
     $("#add").onchange = e => subir([...e.target.files]);
     $("#cam").onchange = e => subir([...e.target.files]);
     $("#dm").onclick = () => { S.del = !S.del; S.sel.clear(); desenhar(); };
@@ -253,6 +298,7 @@ async function apagarGaleria(g) {
     await deleteDoc(doc(db, "photos", p.id));
   }
   await deleteDoc(doc(db, "galerias", g.id));
+  await deleteDoc(doc(db, "senhasGaleria", g.id)).catch(() => {});
   toast(`Galeria "${g.title}" apagada`); S.gid = null; ir("gal");
 }
 
@@ -431,6 +477,9 @@ function vAjustes() {
     <button class="b s" id="rmA">Receber relatório deste mês agora</button>
     <button class="b s" id="rmP">Receber relatório do mês passado</button>
     <button class="b s" id="bkp">Fazer backup agora</button></div>
+  <div class="card st" style="margin-top:14px;border-color:#f0c9c2"><p style="margin:0"><strong>Apagar todos os dados</strong></p>
+    <p class="mu sm" style="margin:0">Apaga TODOS os álbuns, fotos, cobranças e vendas do app (por exemplo, depois dos testes). O dinheiro que já entrou no Mercado Pago não muda. Não dá para desfazer.</p>
+    <button class="b s rm" id="zap">Apagar tudo</button></div>
   <div class="card st" style="margin-top:14px"><p style="margin:0">Conectado como <strong>${esc(auth.currentUser && auth.currentUser.email)}</strong></p>
     <p class="mu sm" style="margin:0">Dica: no celular, use "Adicionar à tela de início" do navegador para abrir o FotoPix como um app.</p>
     <a class="b s" href="index.html">Ver a loja do site</a><button class="b s rm" id="out">Sair</button></div>`;
@@ -445,6 +494,12 @@ function vAjustes() {
   rodar("#rmA", "relatorioAgora", { mes: "atual" }, r => `Relatório de ${r.mes} enviado para o seu e-mail ✓`);
   rodar("#rmP", "relatorioAgora", { mes: "anterior" }, r => `Relatório de ${r.mes} enviado para o seu e-mail ✓`);
   rodar("#bkp", "backupAgora", {}, r => `Backup enviado para o seu e-mail ✓ (${r.pedidos} pedidos)`);
+  $("#zap").onclick = () => confirmarDigitando("Apagar todos os dados?", "Todos os álbuns, fotos, cobranças e vendas do app vão sumir para sempre. Os backups que já estão no seu Google Drive continuam lá.", async () => {
+    const bt = $("#zap"); bt.disabled = true; bt.textContent = "Apagando… (pode levar 1 minuto)";
+    try { const r = (await fn("limparTudo")({ confirma: "APAGAR TUDO" })).data; toast(`Pronto: ${r.galerias} álbum(ns), ${r.photos} foto(s) e ${r.orders} pedido(s) apagados ✓`); S.gals = []; }
+    catch (e) { toast(e.message || "Não deu certo"); }
+    bt.disabled = false; bt.textContent = "Apagar tudo";
+  }, "APAGAR TUDO");
 }
 
 // ================== CLIENTE (link da galeria) ==================
@@ -475,13 +530,26 @@ async function modoCliente(gid) {
   const gs = await getDoc(doc(db, "galerias", gid));
   if (!gs.exists()) { app.innerHTML = `<p class="eyebrow">Ops</p><h1>Galeria não encontrada</h1><p class="mu">Confira o link com o fotógrafo, ou peça um novo pelo WhatsApp.</p>`; return; }
   const g = { id: gs.id, ...gs.data() };
-  await carregarFotos(gid, true);
+  // Álbum com senha: a chave do link do fotógrafo (&a=) ou a senha digitada
+  const qs = new URLSearchParams(location.search), CH = "fp_a_" + gid;
+  if (qs.get("a")) { try { sessionStorage.setItem(CH, JSON.stringify({ acesso: qs.get("a") })); } catch (e) {} history.replaceState(null, "", `app.html?g=${gid}`); }
+  let cred = {}; try { cred = JSON.parse(sessionStorage.getItem(CH) || "{}"); } catch (e) {}
+  const entrar = async () => {
+    try { await carregarFotos(gid, true, cred); try { sessionStorage.setItem(CH, JSON.stringify(cred)); } catch (e) {} return true; }
+    catch (e) { if (e.code === "functions/permission-denied" || e.code === "functions/resource-exhausted") return e; throw e; }
+  };
+  let r = await entrar();
+  while (r !== true) {
+    const erro = (r && r.details && r.details.senha === "falta") || cred.acesso ? "" : (r.message || "");
+    const senha = await pedirSenha(g, erro);
+    cred = { senha }; r = await entrar();
+  }
   const sel = new Set(); let passo = "escolher";
   const dados = { nome: "", email: "", email2: "", telefone: "" };
   const desenhar = () => {
     const n = sel.size, p = preco(g, n);
     if (passo === "escolher") {
-      app.innerHTML = `<p class="eyebrow">${esc(g.title)}</p>
+      app.innerHTML = `${g.listar === false ? "" : `<a class="voltar" href="albuns.html">← Todos os álbuns</a>`}<p class="eyebrow">${esc(g.title)}${g.data ? " · " + esc(dataLonga(g.data)) : ""}</p>
       <h1>Oi! Que bom ter você <em>por aqui</em></h1>
       <p class="hello">Foi um prazer registrar esse momento. Escolha com calma as fotos que mais combinam com você. Depois do pagamento, elas chegam no seu e-mail em alta resolução e sem marca d'água.</p>
       ${passoAPasso(1)}
@@ -539,10 +607,54 @@ async function modoCliente(gid) {
   desenhar();
 }
 
+// Tela de senha (álbum protegido)
+function pedirSenha(g, erro) {
+  return new Promise(ok => {
+    app.innerHTML = `${g.listar === false ? "" : `<a class="voltar" href="albuns.html">← Todos os álbuns</a>`}
+      <div class="cadeado"><svg viewBox="0 0 48 48" fill="none" stroke="#a9742b" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="4" fill="#f3efe8"/><path d="M16 21v-6a8 8 0 0116 0v6"/><circle cx="24" cy="31" r="2.6" fill="#a9742b"/></svg></div>
+      <p class="eyebrow" style="text-align:center">${esc(g.title)}${g.data ? " · " + esc(dataLonga(g.data)) : ""}</p>
+      <h1 style="text-align:center">Álbum <em>protegido</em></h1>
+      <p class="hello" style="text-align:center;margin:0 auto">Digite a senha que o fotógrafo enviou para você.</p>
+      <form class="card st" id="fs" style="max-width:380px;margin:18px auto 0">
+        <div><label for="sv">Senha</label><input id="sv" autocomplete="off" autocapitalize="off" spellcheck="false" required></div>
+        <button class="b">Entrar no álbum</button><p class="err" id="se">${esc(erro || "")}</p>
+        <p class="sm mu" style="margin:0;text-align:center">Não tem a senha? Peça ao fotógrafo pelo WhatsApp.</p></form>`;
+    $("#sv").focus();
+    $("#fs").onsubmit = e => { e.preventDefault(); const v = $("#sv").value.trim(); if (!v) return; e.target.querySelector("button").disabled = true; e.target.querySelector("button").textContent = "Conferindo…"; ok(v); };
+  });
+}
+
+// Página pública com todos os álbuns
+async function modoAlbuns() {
+  proteger();
+  $("#marca").innerHTML = `Thiago Botelho <em>Fotografia</em>`;
+  document.querySelector(".brand span").textContent = "";
+  document.title = "Álbuns de fotos — Thiago Botelho Fotografia";
+  app.innerHTML = `<div class="spin"></div>`;
+  const albuns = (await fn("listarAlbuns")()).data.albuns;
+  const cartao = a => `<a class="alb" href="app.html?g=${esc(a.id)}">
+      <div class="capa">${a.capa ? `<img src="${esc(a.capa)}" alt="" loading="lazy" draggable="false">` : `<div class="tranca"><svg viewBox="0 0 48 48" fill="none" stroke="#a9742b" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="10" y="21" width="28" height="20" rx="4" fill="#fff"/><path d="M16 21v-6a8 8 0 0116 0v6"/><circle cx="24" cy="31" r="2.6" fill="#a9742b"/></svg></div>`}${a.protegida ? `<span class="sel">🔒 Com senha</span>` : ""}</div>
+      <div class="info"><strong>${esc(a.title)}</strong><span>${esc(dataLonga(a.data))} · ${a.fotos} foto${a.fotos === 1 ? "" : "s"}</span></div></a>`;
+  const desenhar = (filtro = "") => {
+    const f = filtro.trim().toLowerCase();
+    const lista = f ? albuns.filter(a => a.title.toLowerCase().includes(f) || dataLonga(a.data).toLowerCase().includes(f)) : albuns;
+    $("#grade").innerHTML = lista.map(cartao).join("") || `<p class="mu" style="grid-column:1/-1;text-align:center;padding:20px">${albuns.length ? "Nenhum álbum com esse nome." : "Nenhum álbum disponível no momento. Volte em breve!"}</p>`;
+  };
+  app.innerHTML = `<p class="eyebrow">Álbuns de fotos</p>
+    <h1>Encontre as suas <em>fotos</em></h1>
+    <p class="hello">Escolha o álbum do seu evento ou passeio pelo nome e pela data. Dentro dele você escolhe as fotos e recebe no e-mail, em alta resolução.</p>
+    ${albuns.length > 4 ? `<div style="margin-top:16px"><input id="busca" type="search" placeholder="Buscar pelo nome ou pela data" aria-label="Buscar álbum"></div>` : ""}
+    <div class="grade" id="grade"></div>
+    <p class="assina">Com carinho, Thiago Botelho</p>`;
+  desenhar();
+  const b = $("#busca"); if (b) b.oninput = () => desenhar(b.value);
+}
+
 // ================== INÍCIO ==================
 if (!avisoConfig()) {
-  const gid = new URLSearchParams(location.search).get("g");
-  if (gid) modoCliente(gid).catch(e => app.innerHTML = `<p class="err">Erro: ${esc(e.message)}</p>`);
+  const qs0 = new URLSearchParams(location.search), gid = qs0.get("g");
+  if (qs0.has("albuns")) modoAlbuns().catch(e => app.innerHTML = `<p class="err">Erro: ${esc(e.message)}</p>`);
+  else if (gid) modoCliente(gid).catch(e => app.innerHTML = `<p class="err">Erro: ${esc(e.message)}</p>`);
   else aoMudarLogin(u => {
     if (S.parar) { S.parar(); S.parar = null; }
     const ok = u && u.email === LOJA.adminEmail;
